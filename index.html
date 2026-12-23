@@ -1,134 +1,71 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#7b2348">
-  <meta name="description" content="شركة الملكة لتأجير النطاطيات وتجهيز الحفلات في قطر">
-  <title>الملكة للحفلات وتأجير النطاطيات | قطر</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#8a1747">
+<title>الملكة للحفلات | كتالوج الحجز السريع</title>
+<meta name="description" content="كتالوج الملكة للحفلات وتأجير النطاطيات والسناك والفوتوبوث داخل قطر - حجز سريع عبر واتساب">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <a class="skip-link" href="#main">تجاوز إلى المحتوى</a>
-
-  <div class="policy-bar">
-    <div class="shell policy-inner">
-      <strong>شروط تأكيد الحجز</strong>
-      <span>الطلب قبل موعد الفعالية بـ3 أيام، وعربون نصف الإجمالي، وعند الإلغاء يُخصم 500 ر.ق على الأقل. النطاطيات فقط مستثناة من العربون.</span>
+<header class="header">
+  <div class="wrap headTop">
+    <button class="logo" data-section="home" aria-label="الرئيسية">الملكة</button>
+    <nav class="nav" id="topNav" aria-label="الأقسام">
+      <button data-section="home" class="active">🏠 الرئيسية</button>
+      <button data-section="inflatables">🏰 النطاطيات والزحلاقيات</button>
+      <button data-section="snacks">🍿 السناك والعربات</button>
+      <button data-section="events">🎀 تجهيز الحفلات</button>
+      <button data-section="rentals">🪑 الطاولات والكراسي والشخصيات</button>
+      <button data-section="photobooth">📸 الفوتوبوث</button>
+      <button data-section="offers">🎁 العروض والبكجات</button>
+      <button data-section="other">✨ بنود أخرى</button>
+    </nav>
+    <div class="headBtns">
+      <button class="btn green" id="whatsappQuick">💬 واتساب</button>
+      <button class="btn cartMini" id="cartTop">🛒 السلة <span id="cartTopCount">0</span></button>
+    </div>
+    <div class="searchRow">
+      <label class="search">🔎 <input id="searchInput" type="search" placeholder="ابحث بالرقم أو الاسم أو القسم..."></label>
+      <select id="sortSelect" aria-label="ترتيب المنتجات"><option value="number">بالرقم</option><option value="priceAsc">السعر الأقل</option><option value="priceDesc">السعر الأعلى</option><option value="name">بالاسم</option></select>
+      <button class="btn" id="clearSearch">مسح البحث</button>
     </div>
   </div>
+</header>
 
-  <header class="site-header">
-    <div class="shell header-row">
-      <button class="brand" data-nav="home" aria-label="العودة إلى الرئيسية">
-        <span class="brand-crown" aria-hidden="true">♛</span>
-        <span><b>الملكة</b><small>للحفلات وتأجير النطاطيات</small></span>
-      </button>
+<main>
+  <section id="homeView" class="section wrap homeMain">
+    <div class="title homeTitle"><div><h2>الأقسام الرئيسية</h2><p>اختر القسم، ثم المنتج، وأضفه مباشرة إلى سلة الحجز.</p></div></div>
+    <div class="stats homeStats" id="stats"></div>
+    <div class="mainCats" id="mainCats"></div>
+  </section>
 
-      <nav class="desktop-nav" aria-label="الأقسام الرئيسية">
-        <button data-nav="home" class="nav-link active">الرئيسية</button>
-        <button data-nav="inflatables" class="nav-link">النطاطيات والزحلاقيات</button>
-        <button data-nav="snacks" class="nav-link">السناك والعربات</button>
-        <button data-nav="events" class="nav-link">تجهيز الحفلات</button>
-        <button data-nav="tables" class="nav-link">الطاولات والكراسي</button>
-        <button data-nav="characters" class="nav-link">الشخصيات</button>
-        <button data-nav="vip" class="nav-link">مختارات VIP</button>
-      </nav>
+  <section id="catalogView" class="section wrap" hidden>
+    <div class="panel"><div><h1 id="sectionTitle">القسم</h1><p id="sectionDesc"></p></div><div class="stats"><span class="stat" id="sectionCount">0 بند</span></div></div>
+    <div class="chips" id="chips"></div>
+    <div class="products" id="products"></div>
+    <div class="loadMoreWrap"><button class="btn" id="loadMore" hidden>عرض المزيد</button></div>
+  </section>
+</main>
 
-      <div class="header-actions">
-        <button id="searchToggle" class="icon-button" aria-label="البحث">⌕</button>
-        <button id="cartButton" class="cart-button" aria-label="فتح السلة">السلة <span id="cartCount">0</span></button>
-        <button id="mobileMenuButton" class="icon-button mobile-only" aria-label="فتح القائمة">☰</button>
-      </div>
-    </div>
+<footer class="footer">
+  <h2>الملكة للحفلات</h2>
+  <p>للحجز والاستفسار: <b>33317720</b></p>
+  <p>قطر • Instagram: Almalika_qtr</p>
+</footer>
 
-    <div id="searchPanel" class="search-panel shell" hidden>
-      <label class="search-box"><span>⌕</span><input id="searchInput" type="search" placeholder="ابحث بالاسم أو رقم المنتج..." autocomplete="off"></label>
-      <button id="clearSearch" class="text-button">مسح</button>
-    </div>
+<button class="cartBar" id="cartBar">🛒 سلة الحجز: <span id="cartBarCount">0</span> بند — <span id="cartBarTotal">0</span> ر.ق</button>
 
-    <nav id="mobileNav" class="mobile-nav" aria-label="قائمة الجوال" hidden>
-      <button data-nav="home">الرئيسية</button>
-      <button data-nav="inflatables">النطاطيات والزحلاقيات</button>
-      <button data-nav="snacks">السناك والعربات</button>
-      <button data-nav="events">تجهيز الحفلات</button>
-      <button data-nav="tables">الطاولات والكراسي</button>
-      <button data-nav="characters">الشخصيات الكرتونية</button>
-      <button data-nav="vip">مختارات VIP</button>
-    </nav>
-  </header>
+<div class="modal" id="productModal" aria-hidden="true"><div class="modalBox detailed"><div class="modalPic"><img id="modalImage" alt=""><div id="modalPhoneOverlay" class="phoneOverlay" hidden>للحجز 33317720</div></div><div class="modalInfo"><div class="modalHead"><div><span class="tag" id="modalNum"></span><h2 id="modalTitle"></h2></div><button class="close" data-close="productModal">×</button></div><p class="detailIntro" id="modalDetails"></p><div class="infoGrid" id="modalInfoGrid"></div><h3>الحجز</h3><div class="priceChoiceGrid" id="priceChoices"></div><div class="bookingSimple"><input id="eventDate" type="date"><select id="eventPeriod"><option value="">وقت التركيب</option><option>صباحًا</option><option>ظهرًا</option><option>عصرًا</option></select><input id="eventPlace" placeholder="منطقة / مكان الفعالية"><input id="eventNote" placeholder="ملاحظة اختيارية"></div><div class="workNotice">تأكيد الحجز بعد مراجعة التوفر. الطلب قبل موعد الفعالية بـ3 أيام على الأقل.</div><div class="modalActions three"><button class="addCart" id="addCart">أضف للسلة</button><button id="directWhats">استفسار واتساب</button><button data-close="productModal">إغلاق</button></div></div></div></div>
 
-  <main id="main">
-    <section id="homeView">
-      <div class="hero">
-        <div class="shell hero-grid">
-          <div class="hero-copy">
-            <span class="eyebrow">تجهيز مناسبتك من مكان واحد</span>
-            <h1>فرحة مرتبة، حجز واضح، وتجهيز يليق بمناسبتك</h1>
-            <p>نطاطيات وزحلاقيات، عربات سناك، ديكورات، طاولات وكراسي وشخصيات كرتونية داخل قطر.</p>
-            <div class="hero-actions">
-              <button class="primary-button" data-nav="inflatables">تصفح الكتالوج</button>
-              <button class="secondary-button" id="homeCartButton">راجع سلتك</button>
-            </div>
-            <div class="trust-row"><span>طلب متعدد من سلة واحدة</span><span>تاريخ ووقت واضحان</span><span>إرسال مباشر إلى واتساب</span></div>
-          </div>
-          <div class="hero-showcase" aria-label="نماذج من منتجات الملكة">
-            <figure class="showcase-main"><img src="59.jpg" alt="زحلاقية مائية من منتجات الملكة"></figure>
-            <figure class="showcase-small first"><img src="201.jpg" alt="ديكور حفلات"></figure>
-            <figure class="showcase-small second"><img src="409.jpg" alt="ماكينة آيس كريم"></figure>
-          </div>
-        </div>
-      </div>
+<div class="modal" id="cartModal" aria-hidden="true"><div class="modalBox cartModalBox"><div class="modalInfo fullModal"><div class="modalHead"><div><span class="tag">سلة الحجز</span><h2>راجع طلبك</h2></div><button class="close" data-close="cartModal">×</button></div><div id="cartList" class="cartList"></div><div class="cartForm"><input id="customerName" placeholder="اسم العميل"><input id="customerPhone" placeholder="رقم الجوال"><select id="deliveryZone"><option value="">منطقة التوصيل</option><option value="doha">داخل الدوحة</option><option value="outside">خارج الدوحة</option></select><input id="customerAddress" placeholder="العنوان المختصر"><textarea id="customerNote" class="full" placeholder="ملاحظة عامة للطلب"></textarea></div><div class="cartTotal" id="cartTotalBox"></div><div class="note">الحد الأدنى للطلب 300 ر.ق. العربون نصف الإجمالي، باستثناء طلب النطاطيات فقط. عند الإلغاء يُخصم 500 ر.ق على الأقل.</div><div class="modalActions"><button id="sendOrder" class="wa">إرسال الطلب إلى واتساب</button><button data-close="cartModal">إغلاق</button></div></div></div></div>
 
-      <section class="shell section-block">
-        <div class="section-heading"><div><span class="eyebrow">اختَر ما تحتاجه</span><h2>أقسام الملكة</h2></div><p>كل قسم يفتح فورًا دون إعادة تحميل الصفحة.</p></div>
-        <div id="categoryGrid" class="category-grid"></div>
-      </section>
-
-      <section class="shell section-block soft-block">
-        <div class="section-heading"><div><span class="eyebrow">الأكثر طلبًا</span><h2>مختارات من الكتالوج</h2></div><button class="text-button" data-nav="inflatables">عرض جميع المنتجات</button></div>
-        <div id="featuredGrid" class="product-grid"></div>
-      </section>
-
-      <section class="shell section-block process-block">
-        <div class="section-heading"><div><span class="eyebrow">ثلاث خطوات</span><h2>احجز بدون تعقيد</h2></div></div>
-        <div class="process-grid">
-          <article><b>1</b><h3>اختر المنتجات</h3><p>افتح التفاصيل وحدد المدة والتاريخ ووقت التركيب.</p></article>
-          <article><b>2</b><h3>راجع السلة</h3><p>اجمع أكثر من منتج وتأكد من الأسعار ورسوم التوصيل.</p></article>
-          <article><b>3</b><h3>أرسل الطلب</h3><p>يصل الطلب مرتبًا إلى واتساب مع روابط الصور والبيانات.</p></article>
-        </div>
-      </section>
-    </section>
-
-    <section id="catalogView" class="catalog-view shell" hidden>
-      <div class="catalog-head">
-        <div><button class="back-home" data-nav="home">العودة للرئيسية</button><span id="catalogEyebrow" class="eyebrow"></span><h1 id="catalogTitle"></h1><p id="catalogDescription"></p></div>
-        <div class="catalog-count"><b id="catalogCount">0</b><span>منتج</span></div>
-      </div>
-      <div class="catalog-tools">
-        <div id="filterChips" class="filter-chips"></div>
-        <label class="sort-box"><span>الترتيب</span><select id="sortSelect"><option value="number">حسب رقم المنتج</option><option value="priceAsc">السعر من الأقل</option><option value="priceDesc">السعر من الأعلى</option><option value="name">حسب الاسم</option></select></label>
-      </div>
-      <div id="catalogGrid" class="product-grid"></div>
-      <div class="load-more-wrap"><button id="loadMoreButton" class="secondary-button" hidden>عرض منتجات إضافية</button></div>
-    </section>
-  </main>
-
-  <footer class="site-footer">
-    <div class="shell footer-grid">
-      <div><div class="footer-brand">♛ الملكة</div><p>لتأجير النطاطيات وتجهيز الحفلات في قطر.</p></div>
-      <div><h3>التواصل</h3><p>33317720 · 33317721<br>33317716 · 33317705</p></div>
-      <div><h3>ساعات العمل</h3><p>يوميًا من 9 صباحًا إلى 5 مساءً<br>Instagram: Almalika_qtr</p></div>
-    </div>
-  </footer>
-
-  <dialog id="productDialog" class="dialog product-dialog"><button class="dialog-close" data-close="productDialog" aria-label="إغلاق">×</button><div id="productDialogContent"></div></dialog>
-  <dialog id="cartDialog" class="dialog cart-dialog"><button class="dialog-close" data-close="cartDialog" aria-label="إغلاق">×</button><div class="cart-dialog-head"><span class="eyebrow">مراجعة الطلب</span><h2>سلة الحجز</h2><p>راجع المنتجات والتاريخ والوقت قبل إرسال الطلب.</p></div><div id="cartContent"></div></dialog>
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="products.js"></script>
-  <script src="app.js"></script>
+<div class="toast" id="toast"></div>
+<script src="products.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
