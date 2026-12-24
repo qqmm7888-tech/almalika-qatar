@@ -16925,6 +16925,7 @@ html.almV386Booting #app,html.almV386Booting body #app{opacity:1!important;visib
   function stableNav(){
     const n=document.getElementById('nav');if(!n)return;
     document.documentElement.classList.toggle('almHomeNow',sectionKey()==='home');
+    document.documentElement.classList.toggle('almPhotoNow',sectionKey()==='photobooth');
     n.className='nav almStableNav';
     const key=sectionKey(),expected=sections.length;
     if(n.dataset.almNavKey===key&&n.querySelectorAll('.almStableNavBtn').length===expected)return;
@@ -16973,10 +16974,12 @@ html.almV386Booting #app,html.almV386Booting body #app{opacity:1!important;visib
     if(!sections.some(s=>s[0]===sec))return;
     current=sec;window.current=sec;internal=allLabel(sec);
     stableNav();fillInternal();render();setHash();
+    if(sec==='photobooth')window.scrollTo(0,0);
   };
   const oldRender=render;
   window.render=render=function(){
     if(sectionKey()==='home'){stableHome();return;}
+    if(sectionKey()==='photobooth'&&typeof window.almRenderPhotoInline==='function'){stableNav();window.almRenderPhotoInline();return;}
     window.current=sectionKey();const a=document.getElementById('app');if(a)delete a.dataset.almHomeKey;
     stableNav();return oldRender.apply(this,arguments);
   };
@@ -17213,7 +17216,7 @@ html.almV386Booting #app,html.almV386Booting body #app{opacity:1!important;visib
     return '<div class="product almPhotoCard" data-number="700"><div class="num">700</div><div class="body"><h3>'+esc(item.name)+'</h3><p class="desc">تصوير فوري تفاعلي مع موظفة متخصصة، للمناسبات والحفلات داخل قطر.</p><div class="tags"><span class="tag">📸 4 باقات</span><span class="tag">⏱ 2–4 ساعات</span><span class="tag">صور فورية</span></div><div class="bottom"><div class="price"><small>يبدأ من</small><strong>1200 ر.ق</strong></div><div class="actions"><button class="details" onclick="openProduct(700)">'+(booked?'عرض التفاصيل':'الباقات والحجز')+'</button></div></div></div><div class="pic" onclick="openProduct(700)"><img src="700.jpg" alt="فوتوبوث المرايا من الملكة" loading="lazy"></div></div>';
   };
   function selection(){
-    const chosen=modal.querySelector('input[name="almPhotoPack"]:checked');
+    const chosen=document.querySelector('#almPhotoInline input[name="almPhotoPack"]:checked');
     const pack=p.packageOptions[Number(chosen?chosen.value:0)]||p.packageOptions[0];
     const extra=!!document.getElementById('almPhotoBackdrop')?.checked;
     const occasion=document.getElementById('almPhotoOccasion')?.value||'';
@@ -17243,10 +17246,17 @@ html.almV386Booting #app,html.almV386Booting body #app{opacity:1!important;visib
     return 'https://wa.me/97433317720?text='+encodeURIComponent(msg);
   }
   window.almPhotoWhatsapp=function(){location.assign(photoInquiryUrl());};
+  window.almRenderPhotoInline=function(){
+    const a=document.getElementById('app');if(!a)return;
+    if(a.querySelector(':scope > #almPhotoInline')){almPhotoTotal();return;}
+    a.innerHTML='<section id="almPhotoInline" class="almPhotoInline" dir="rtl"><div class="almPHead"><div class="almPIntro"><h1>فوتوبوث المرايا للتصوير الفوري</h1><p>صور تذكارية لجميع المناسبات مع موظفة متخصصة والتوصيل والتركيب داخل الدوحة.</p><strong>4 باقات من 1200 ر.ق</strong></div><div class="almPImage"><img src="/700.jpg" alt="فوتوبوث المرايا من الملكة" width="941" height="1672" fetchpriority="high" decoding="async"></div></div><div class="almPBooking"><h2>اختر باقتك</h2><div class="almPChoices">'+p.packageOptions.map((pack,i)=>'<label class="almPChoice"><input type="radio" name="almPhotoPack" value="'+i+'" '+(i===0?'checked':'')+' onchange="almPhotoTotal()"><span>'+esc(pack.label)+'</span><b>'+pack.price+' ر.ق</b></label>').join('')+'</div><label class="almPExtra"><input type="checkbox" id="almPhotoBackdrop" onchange="almPhotoTotal()"> خلفية تصوير مع بنر (+650 ر.ق)</label><label class="almPField">نوع المناسبة<select id="almPhotoOccasion" onchange="almPhotoTotal()"><option value="">اختر المناسبة (اختياري)</option><option>زواج</option><option>خطوبة</option><option>عيد ميلاد</option><option>تخرج</option><option>مدارس</option><option>فعالية شركات</option><option>مناسبة أخرى</option></select></label><label class="almPField">ملاحظات<textarea id="almPhotoNote" oninput="almPhotoTotal()" placeholder="أي تفاصيل إضافية (اختياري)"></textarea></label><div class="almPTotal"><span>سعر الباقة</span><strong id="almPhotoTotal" aria-live="polite">1200 ر.ق</strong></div><div class="almPButtons"><button type="button" onclick="almPhotoAdd()">إضافة إلى السلة</button><a id="almPhotoInquiry" href="https://wa.me/97433317720">استفسار واتساب</a></div></div></section>';
+    almPhotoTotal();
+    if(typeof updateCartUI==='function')updateCartUI();
+  };
   window.openProduct=openProduct=function(n){
     if(Number(n)!==num)return previousOpen.apply(this,arguments);
-    modal.innerHTML='<div class="modalBox detailed almPhotoModal"><div class="modalPic"><img src="700.jpg" alt="مرايا الملكة للتصوير الفوري"></div><div class="modalInfo"><div class="modalHead"><h2>فوتوبوث المرايا للتصوير الفوري</h2><button type="button" class="close" onclick="closeModal()" aria-label="إغلاق">×</button></div><p class="detailIntro">صور فورية تذكارية لجميع المناسبات. تشمل الباقات موظفة متخصصة والتوصيل والتركيب داخل الدوحة.</p><h3>اختر باقتك</h3><div class="priceChoiceGrid">'+p.packageOptions.map((pack,i)=>'<label class="priceChoice"><input type="radio" name="almPhotoPack" value="'+i+'" '+(i===0?'checked':'')+' onchange="almPhotoTotal()"><span>'+esc(pack.label)+'</span><b>'+pack.price+' ر.ق</b></label>').join('')+'</div><label class="almPhotoExtra"><input type="checkbox" id="almPhotoBackdrop" onchange="almPhotoTotal()"> خلفية تصوير مع بنر (+650 ر.ق)</label><label class="almPhotoField">نوع المناسبة<select id="almPhotoOccasion" onchange="almPhotoTotal()"><option value="">اختر المناسبة (اختياري)</option><option>زواج</option><option>خطوبة</option><option>عيد ميلاد</option><option>تخرج</option><option>مدارس</option><option>فعالية شركات</option><option>مناسبة أخرى</option></select></label><label class="almPhotoField">ملاحظات<textarea id="almPhotoNote" oninput="almPhotoTotal()" placeholder="أي تفاصيل إضافية (اختياري)"></textarea></label><div class="cartTotal">سعر الباقة: <strong id="almPhotoTotal">1200 ر.ق</strong></div><div class="modalActions"><button type="button" onclick="almPhotoAdd()">إضافة إلى السلة</button><a id="almPhotoInquiry" style="background:#178d49;color:white" href="https://wa.me/97433317720">استفسار واتساب</a></div></div></div>';
-    modal.classList.add('show');almPhotoTotal();
+    closeModal();
+    showSection('photobooth');
   };
 })();
 </script>
@@ -17573,6 +17583,55 @@ html.almHomeNow #app{margin:0!important;padding:0!important}
 }
 @media(max-width:340px){.almHomeHero{grid-template-columns:1fr}.almHomeHeroVisual{height:160px;grid-row:1}.almHomeHeroCaption{bottom:6px}.almHomeHero h1 br{display:none}.almHomeCatText{padding:7px}}
 @media(prefers-reduced-motion:reduce){.almStableHome *{animation:none!important;transition:none!important}}
+</style>
+
+<style id="alm-inline-photo-style">
+.almPhotoInline{width:min(100% - 30px,1000px);margin:18px auto 24px;padding:0;display:grid;gap:14px;color:#59223b;direction:rtl;}
+.almPhotoInline .almPHead{display:grid;grid-template-columns:minmax(0,1fr) minmax(130px,230px);gap:18px;align-items:center;padding:17px;border:1px solid #ead3bb;border-radius:22px;background:linear-gradient(135deg,#fff9ec,#fff2f7);overflow:hidden}
+.almPhotoInline .almPIntro{min-width:0}
+.almPhotoInline .almPIntro h1{font-size:clamp(23px,3.8vw,34px);line-height:1.35;margin:0 0 9px;color:#8f2253;font-weight:1000}
+.almPhotoInline .almPIntro p{font-size:14px;line-height:1.65;margin:0 0 8px;color:#665260;font-weight:700}
+.almPhotoInline .almPIntro strong{display:block;font-size:19px;color:#8f2253}
+.almPhotoInline .almPImage{display:grid;place-items:center;height:245px;min-width:0;border:1px solid #e6cead;border-radius:16px;overflow:hidden;background:#fff}
+.almPhotoInline .almPImage img{width:100%;height:100%;object-fit:contain;display:block;min-width:0}
+.almPhotoInline .almPBooking{background:#fff;border:1px solid #efdae5;border-radius:20px;padding:16px;min-width:0;box-shadow:0 8px 22px rgba(100,35,65,.06)}
+.almPhotoInline .almPBooking h2{font-size:23px;margin:0 0 12px;color:#7f244d}
+.almPhotoInline .almPChoices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:14px}
+.almPhotoInline .almPChoice{display:grid!important;grid-template-columns:18px minmax(0,1fr)!important;column-gap:10px;row-gap:4px;align-items:start;min-width:0;padding:12px!important;border:1px solid #ecd5df!important;border-radius:14px!important;background:#fff!important;cursor:pointer;transform:none!important;animation:none!important;box-shadow:none!important}
+.almPhotoInline .almPChoice:has(input:checked){border:2px solid #a91d55!important;background:#fff4f8!important;padding:11px!important}
+.almPhotoInline .almPChoice input{display:block!important;width:18px!important;height:18px!important;margin:2px 0 0!important;accent-color:#a91d55;grid-row:1/3}
+.almPhotoInline .almPChoice span{grid-column:2;min-width:0;line-height:1.5;font-weight:800;font-size:14px;color:#502439}
+.almPhotoInline .almPChoice b{grid-column:2;font-size:19px;color:#a91d55}
+.almPhotoInline .almPExtra{display:flex!important;gap:8px;align-items:center;border:1px solid #ecd5df;border-radius:12px;padding:11px;margin:10px 0;font-weight:800;font-size:14px}
+.almPhotoInline .almPExtra input{display:block!important;width:19px!important;height:19px!important;accent-color:#a91d55}
+.almPhotoInline .almPField{display:grid!important;grid-template-columns:minmax(0,1fr);gap:5px;margin:10px 0;font-size:13px;font-weight:800;color:#6a354f}
+.almPhotoInline .almPField select,.almPhotoInline .almPField textarea{width:100%!important;min-width:0!important;max-width:100%!important;border:1px solid #ead6df!important;border-radius:12px!important;padding:10px!important;background:#fff!important;color:#39232e!important;min-height:44px!important;font:inherit!important;box-sizing:border-box!important}
+.almPhotoInline .almPField textarea{min-height:74px!important;resize:vertical}
+.almPhotoInline .almPTotal{display:flex;justify-content:space-between;gap:10px;align-items:center;background:#fff4d8;border:1px solid #ead4a2;border-radius:13px;padding:12px;margin:14px 0;font-size:15px;font-weight:900}
+.almPhotoInline .almPTotal strong{font-size:23px;color:#8f2253}
+.almPhotoInline .almPButtons{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.almPhotoInline .almPButtons>*{display:grid!important;place-items:center!important;min-height:48px!important;text-align:center;padding:9px 10px!important;border-radius:12px!important;font-weight:900!important;font-size:14px!important;color:#fff!important;line-height:1.4!important;text-decoration:none!important}
+.almPhotoInline .almPButtons button{background:#a91d55!important}
+.almPhotoInline .almPButtons a{background:#168446!important}
+@media(max-width:880px){
+html.almPhotoNow .header{position:static!important;top:auto!important}
+html.almPhotoNow .eventDateBox{display:none!important}
+html.almPhotoNow .header .headTop{grid-template-columns:1fr auto!important;grid-template-areas:"logo buttons" "nav nav"!important;gap:7px!important;padding:9px 0 7px!important;direction:rtl!important}
+html.almPhotoNow .header .headTop .logo{justify-self:start!important;font-size:27px!important}
+html.almPhotoNow .header .headTop .headBtns{width:auto!important;justify-content:end!important}
+html.almPhotoNow .header .headBtns .btn.red,html.almPhotoNow .header .headBtns .cartMini{display:none!important}
+html.almPhotoNow .header .searchRow{display:none!important}
+.almPhotoInline{width:calc(100% - 20px);margin:12px auto 20px;gap:10px}
+.almPhotoInline .almPHead{grid-template-columns:minmax(0,1fr) 35%;gap:10px;padding:12px;border-radius:17px}
+.almPhotoInline .almPImage{height:180px;border-radius:12px}
+.almPhotoInline .almPIntro h1{font-size:21px;margin-bottom:6px}
+.almPhotoInline .almPIntro p{font-size:12px;line-height:1.55}
+.almPhotoInline .almPBooking{padding:12px;border-radius:17px}
+.almPhotoInline .almPBooking h2{font-size:20px}
+.almPhotoInline .almPChoices{grid-template-columns:minmax(0,1fr);gap:7px}
+.almPhotoInline .almPChoice{padding:10px!important}
+.almPhotoInline .almPChoice:has(input:checked){padding:9px!important}
+}
 </style>
 
 </body>
