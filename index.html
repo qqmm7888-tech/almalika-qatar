@@ -6144,7 +6144,7 @@ function orderNeedsDeposit(items){
   });
 }
 function depositRequiredFor(items,total){
-  return orderNeedsDeposit(items) ? Math.ceil(Number(total||0)/2) : 0;
+  return orderNeedsDeposit(items) ? Math.round(Number(total||0)*50)/100 : 0;
 }
 function depositPolicyText(items,total){
   const dep = depositRequiredFor(items,total);
@@ -6389,7 +6389,7 @@ function cleanCartBookingLine(x,p){
   return s;
 }
 
-function openCart(){modal.innerHTML=`<div class="modalBox cartModal"><div class="modalInfo"><div class="modalHead"><h2>🛒 سلة الحجز</h2><button class="close" onclick="closeModal()">×</button></div>${cart.length?`<div class="cartList">${cart.map(p=>`<div class="cartItem"><div class="qtyBox"><button onclick="changeQty(${p.number},1)">+</button><b>${p.qty||1}</b><button onclick="changeQty(${p.number},-1)">−</button><button class="removeBtn" onclick="removeFromCart(${p.number})">×</button></div><div class="cartMid"><h3>#${p.number} - ${esc(p.name)}</h3><p>${esc(p.category)}</p><div class="cartPriceMain">${Number(p.selectedPrice||price(p))} ر.ق</div><div class="cartSelectionText">الكمية: ${p.qty||1}${p.selectionLabel?' — '+esc(p.selectionLabel):''}</div><div class="bookingSummary">${(p.bookingSummary||[]).map(x=>esc(cleanCartBookingLine(x,p))).filter(Boolean).join('<br>')}${p.itemNote?'<br>📝 '+esc(p.itemNote):''}</div></div><img src="${esc(p.selectedDecorImage||p.image||`${p.number}.jpg`)}" onerror="this.src='${p.originalImage||p.image||`${p.number}.jpg`}';this.onerror=null"></div>`).join('')}</div><div class="cartTotal"><div class="moneySummary"><div class="moneyRow"><span>إجمالي المنتجات</span><b><span id="cartSubtotalView">${cartSubtotal()}</span> ر.ق</b></div>${deliveryNoticeHtml()}<div class="moneyRow"><span>مصاريف التوصيل</span><b><span id="deliveryFeeView">${deliveryFee()}</span> ر.ق</b></div><div class="deliveryStatus" id="deliveryLabelView">${deliveryLabel()}</div><div class="moneyRow totalFinal"><span>الإجمالي النهائي</span><b><span id="cartTotalView">${cartTotal()}</span> ر.ق</b></div></div></div><div class="cartForm"><input id="custName" oninput="updateCartSendState()" placeholder="اسم العميل *"><input id="custPhone" oninput="updateCartSendState()" placeholder="رقم الجوال *"><input id="custDate" type="date" onchange="updateCartSendState()" oninput="updateCartSendState()" placeholder="تاريخ بداية الحجز *"><input id="custEndDate" type="date" onchange="updateCartSendState()" oninput="updateCartSendState()" placeholder="تاريخ نهاية الحجز اختياري"><input id="custMap" oninput="updateCartSendState()" placeholder="رابط خرائط Google للموقع"><div class="cartMapRow"><button onclick="useMyLocation()" type="button">📍 استخدام موقعي الحالي</button><span class="fieldNote">أو اكتب البيانات اليدوية التالية</span></div><input id="custZone" oninput="updateCartSendState()" placeholder="رقم المنطقة"><input id="custStreet" oninput="updateCartSendState()" placeholder="رقم الشارع"><input id="custHouse" oninput="updateCartSendState()" placeholder="رقم المنزل"><div class="payChoices"><label><input type="radio" name="payMethod" value="كاش" checked onchange="updateCartSendState()"> كاش</label><label><input type="radio" name="payMethod" value="تحويل / بطاقة" onchange="updateCartSendState()"> تحويل / بطاقة</label></div><textarea id="custNote" class="full" placeholder="ملاحظات عامة للطلب"></textarea></div><div class="modalActions" style="grid-template-columns:repeat(4,minmax(0,1fr));gap:8px"><button id="sendCartBtn" class="sendDisabled" onclick="sendCartWa()" style="background:var(--green);color:#fff">إرسال السلة واتساب</button><button onclick="shareCartToFriend()" style="background:#111;color:#fff">تحويل السلة لصديق</button><button onclick="clearCart()">تفريغ السلة</button><button onclick="closeModal()">متابعة التسوق</button></div>`:'<div class="empty">السلة فارغة — اضغط “احجزها” من أي منتج لإدخال بيانات الحجز.</div><div class="modalActions"><button onclick="closeModal()">متابعة التسوق</button><button onclick="generalWa()" style="background:var(--green);color:#fff">استفسار واتساب</button></div>'}</div></div>`; modal.classList.add('show'); setTimeout(updateCartSendState,0)}
+function openCart(){modal.innerHTML=`<div class="modalBox cartModal"><div class="modalInfo"><div class="modalHead"><h2>🛒 سلة الحجز</h2><button class="close" onclick="closeModal()">×</button></div>${cart.length?`<div class="cartList">${cart.map(p=>`<div class="cartItem"><div class="qtyBox"><button onclick="changeQty(${p.number},1)">+</button><b>${p.qty||1}</b><button onclick="changeQty(${p.number},-1)">−</button><button class="removeBtn" onclick="removeFromCart(${p.number})">×</button></div><div class="cartMid"><h3>#${p.number} - ${esc(p.name)}</h3><p>${esc(p.category)}</p><div class="cartPriceMain">${Number(p.selectedPrice||price(p))} ر.ق</div><div class="cartSelectionText">الكمية: ${p.qty||1}${p.selectionLabel?' — '+esc(p.selectionLabel):''}</div><div class="bookingSummary">${(p.bookingSummary||[]).map(x=>esc(cleanCartBookingLine(x,p))).filter(Boolean).join('<br>')}${p.itemNote?'<br>📝 '+esc(p.itemNote):''}</div></div><img src="${esc(p.selectedDecorImage||p.image||`${p.number}.jpg`)}" onerror="this.src='${p.originalImage||p.image||`${p.number}.jpg`}';this.onerror=null"></div>`).join('')}</div><div class="cartTotal"><div class="moneySummary"><div class="moneyRow"><span>إجمالي المنتجات</span><b><span id="cartSubtotalView">${cartSubtotal()}</span> ر.ق</b></div>${deliveryNoticeHtml()}<div class="moneyRow"><span>مصاريف التوصيل</span><b><span id="deliveryFeeView">${deliveryFee()}</span> ر.ق</b></div><div class="deliveryStatus" id="deliveryLabelView">${deliveryLabel()}</div><div class="moneyRow totalFinal"><span>الإجمالي النهائي</span><b><span id="cartTotalView">${cartTotal()}</span> ر.ق</b></div></div></div><div class="cartForm"><input id="custName" oninput="updateCartSendState()" placeholder="اسم العميل *"><input id="custPhone" oninput="updateCartSendState()" placeholder="رقم الجوال *"><input id="custDate" type="date" onchange="updateCartSendState()" oninput="updateCartSendState()" placeholder="تاريخ بداية الحجز *"><input id="custEndDate" type="date" onchange="updateCartSendState()" oninput="updateCartSendState()" placeholder="تاريخ نهاية الحجز اختياري"><label class="almCheckoutField">وقت التركيب (اختياري)<input id="custSetupTime" type="time"></label><label class="almCheckoutField">وقت الفك (اختياري)<input id="custRemovalTime" type="time"></label><input id="custMap" oninput="updateCartSendState()" placeholder="رابط خرائط Google للموقع"><div class="cartMapRow"><button onclick="useMyLocation()" type="button">📍 استخدام موقعي الحالي</button><span class="fieldNote">أو اكتب البيانات اليدوية التالية</span></div><input id="custZone" oninput="updateCartSendState()" placeholder="رقم المنطقة"><input id="custStreet" oninput="updateCartSendState()" placeholder="رقم الشارع"><input id="custHouse" oninput="updateCartSendState()" placeholder="رقم المنزل"><div class="payChoices"><label><input type="radio" name="payMethod" value="كاش" checked onchange="updateCartSendState()"> كاش</label><label><input type="radio" name="payMethod" value="تحويل بنكي" onchange="updateCartSendState()"> تحويل بنكي</label><label><input type="radio" name="payMethod" value="بطاقة إلكترونية - طلب رابط دفع بعد التأكيد" onchange="updateCartSendState()"> بطاقة إلكترونية (طلب رابط دفع)</label><div class="fieldNote full">الدفع الإلكتروني المباشر قيد التفعيل. لا يتم خصم أي مبلغ من الموقع حاليًا. يؤكد فريق الملكة التوفر وطريقة السداد أولًا.</div></div><section id="almBankTransferPanel" class="full almBankTransfer" hidden aria-label="بيانات التحويل البنكي">  <h3>التحويل البنكي إلى مصرف قطر الإسلامي (QIB)</h3>  <p>اسم المستفيد: الملكة للتجارة للألعاب الترفيهية</p>  <p dir="ltr" class="almBankEnglish">ALmalika Trading games</p>  <div class="almBankRows">    <label for="almBankAccount">رقم الحساب</label>    <div class="almBankCopyRow"><input type="text" id="almBankAccount" value="0150358760018" readonly dir="ltr" inputmode="none" aria-label="رقم الحساب"><button type="button" onclick="almCopyBank('almBankAccount')">نسخ</button></div>    <label for="almBankIban">رقم الآيبان (IBAN)</label>    <div class="almBankCopyRow"><input type="text" id="almBankIban" value="QA89QISB000000000150358760018" readonly dir="ltr" inputmode="none" aria-label="رقم الآيبان"><button type="button" onclick="almCopyBank('almBankIban')">نسخ الآيبان</button></div>  </div>  <p id="almBankDue" class="almBankDue" aria-live="polite"></p>  <p class="almBankNote">يرجى تأكيد التوفر مع الإدارة قبل التحويل. بعد التحويل افتح واتساب وأرفق صورة الإيصال يدويًا؛ الحجز لا يتأكد تلقائيًا.</p>  <a class="almBankReceipt" id="almBankReceipt" href="https://wa.me/97433317720">إرسال إيصال التحويل عبر واتساب</a>  <div id="almBankCopyStatus" role="status" aria-live="polite"></div></section><textarea id="custNote" class="full" placeholder="ملاحظات عامة للطلب"></textarea></div><div class="modalActions" style="grid-template-columns:repeat(4,minmax(0,1fr));gap:8px"><button id="sendCartBtn" class="sendDisabled" onclick="sendCartWa()" style="background:var(--green);color:#fff">إرسال السلة واتساب</button><button onclick="shareCartToFriend()" style="background:#111;color:#fff">تحويل السلة لصديق</button><button onclick="clearCart()">تفريغ السلة</button><button onclick="closeModal()">متابعة التسوق</button></div>`:'<div class="empty">السلة فارغة — اضغط “احجزها” من أي منتج لإدخال بيانات الحجز.</div><div class="modalActions"><button onclick="closeModal()">متابعة التسوق</button><button onclick="generalWa()" style="background:var(--green);color:#fff">استفسار واتساب</button></div>'}</div></div>`; modal.classList.add('show'); setTimeout(updateCartSendState,0)}
 async function shareToFriend(n){
   const p=products.find(x=>Number(x.number)===Number(n)); if(!p)return;
   const opts=optList(p).map(o=>`- ${o.label}: ${Number(o.price||0)} ر.ق${o.note?' ('+o.note+')':''}`).join('\n');
@@ -16310,7 +16310,7 @@ section.wrap,
       return {number:num,name:it.name||'منتج',category:it.category||'',qty:Number(it.qty||1)||1,price:Number(it.selectedPrice||it.price||it.priceOneDay||0)||0,selectionLabel:it.selectionLabel||'',summary:it.bookingSummary||[],note:it.itemNote||'',imageUrl:img,productLink:productPageLink(num)};
     });
     const order={orderId:'MQ-'+Date.now(),createdAt:new Date().toISOString(),customer:{
-      name:val('custName')||val('customerName')||val('name'),phone:val('custPhone')||val('customerPhone')||val('phone'),date:val('custDate')||val('customerDate')||val('eventDate'),endDate:val('custEndDate'),map:val('custMap')||val('customerMap')||val('mapLink'),zone:val('custZone')||val('zone'),street:val('custStreet')||val('street'),house:val('custHouse')||val('house'),payment:getPay(),deliveryArea:getDeliveryArea(),note:val('custNote')||val('customerNote')||val('note')
+      name:val('custName')||val('customerName')||val('name'),phone:val('custPhone')||val('customerPhone')||val('phone'),date:val('custDate')||val('customerDate')||val('eventDate'),endDate:val('custEndDate'),setupTime:val('custSetupTime'),removalTime:val('custRemovalTime'),map:val('custMap')||val('customerMap')||val('mapLink'),zone:val('custZone')||val('zone'),street:val('custStreet')||val('street'),house:val('custHouse')||val('house'),payment:getPay(),deliveryArea:getDeliveryArea(),note:val('custNote')||val('customerNote')||val('note')
     },items:items,subtotal:subtotal(),deliveryFee:fee(),total:total(),status:'طلب جديد'};
     try{const all=JSON.parse(localStorage.getItem('almalikaOrders')||'[]');all.unshift(order);localStorage.setItem('almalikaOrders',JSON.stringify(all.slice(0,300)));localStorage.setItem('almalikaLastOrder',JSON.stringify(order));localStorage.setItem('almalikaOrder_'+order.orderId,JSON.stringify(order));}catch(e){}
     return order;
@@ -16993,7 +16993,7 @@ html.almV386Booting #app,html.almV386Booting body #app{opacity:1!important;visib
   function buildOrder(){
     const c=customer();
     const items=getCart().map(function(it){const qty=Math.max(1,Number(it.qty||1)||1),unit=Number(it.selectedPrice||it.priceOneDay||it.price||0)||0;return{number:it.number||it.id||'',name:it.name||'منتج',category:it.category||'',qty:qty,unitPrice:unit,lineTotal:unit*qty,selectionLabel:it.selectionLabel||'',bookingDate:it.bookingDate||'',period:it.period||'',place:it.place||'',selectedDecorLabel:it.selectedDecorLabel||'',summary:Array.isArray(it.bookingSummary)?it.bookingSummary.map(cleanSummaryLine).filter(Boolean):[],note:it.itemNote||'',imageUrl:itemImage(it)}});
-    const o={orderId:'MQ-'+Date.now(),createdAt:new Date().toISOString(),customer:c,items:items,subtotal:subtotal(),deliveryFee:delivery(),total:total()};
+    const o={orderId:'MQ-'+Date.now(),createdAt:new Date().toISOString(),customer:c,items:items,subtotal:subtotal(),deliveryFee:delivery(),total:total(),status:'طلب بانتظار تأكيد الإدارة',paymentStatus:'غير مدفوع'};o.deposit=depositRequiredFor(getCart(),o.total);o.balance=Math.round((o.total-o.deposit)*100)/100;
     try{localStorage.setItem('almalikaLastOrder',JSON.stringify(o));const all=JSON.parse(localStorage.getItem('almalikaOrders')||'[]');all.unshift(o);localStorage.setItem('almalikaOrders',JSON.stringify(all.slice(0,300)))}catch(e){}
     return o;
   }
@@ -17020,6 +17020,8 @@ html.almV386Booting #app,html.almV386Booting body #app{opacity:1!important;visib
     if(o.customer.name)lines.push('👤 العميل: '+o.customer.name);
     if(o.customer.phone)lines.push('📱 الجوال: '+o.customer.phone);
     if(o.customer.date)lines.push('📅 تاريخ الفعالية: '+o.customer.date+(o.customer.endDate?' إلى '+o.customer.endDate:''));
+    if(o.customer.setupTime)lines.push('⏰ وقت التركيب: '+o.customer.setupTime);
+    if(o.customer.removalTime)lines.push('⏰ وقت الفك: '+o.customer.removalTime);
     if(o.customer.map)lines.push('📍 الموقع: '+o.customer.map);
     if(o.customer.zone||o.customer.street||o.customer.house)lines.push('🏠 العنوان: منطقة '+(o.customer.zone||'-')+' / شارع '+(o.customer.street||'-')+' / منزل '+(o.customer.house||'-'));
     if(o.customer.payment)lines.push('💳 طريقة الدفع: '+o.customer.payment);
@@ -17028,6 +17030,9 @@ html.almV386Booting #app,html.almV386Booting body #app{opacity:1!important;visib
     lines.push('💰 إجمالي المنتجات: '+money(o.subtotal)+' ر.ق');
     lines.push('🚚 مصاريف التوصيل: '+money(o.deliveryFee)+' ر.ق');
     lines.push('✅ *الإجمالي النهائي: '+money(o.total)+' ر.ق*');
+    lines.push('العربون المطلوب: '+money(o.deposit)+' ر.ق');
+    lines.push('المتبقي بعد سداد العربون: '+money(o.balance)+' ر.ق');
+    lines.push('حالة الدفع: غير مدفوع — بانتظار تأكيد الإدارة.');
     if(o.customer.note)lines.push('📝 ملاحظات عامة: '+o.customer.note);
     lines.push('━━━━━━━━━━━━━━');
     lines.push('📌 يرجى مراجعة التاريخ والتوفر قبل تأكيد الحجز.');
@@ -17043,6 +17048,12 @@ html.almV386Booting #app,html.almV386Booting body #app{opacity:1!important;visib
     lines.push('━━━━━━━━━━━━━━');
     o.items.forEach((it,i)=>{lines.push(...itemLines(it,i));lines.push('────────────')});
     lines.push('✅ *الإجمالي النهائي: '+money(o.total)+' ر.ق*');
+    lines.push('العربون المطلوب: '+money(o.deposit)+' ر.ق');
+    lines.push('المتبقي بعد سداد العربون: '+money(o.balance)+' ر.ق');
+    lines.push('حالة الدفع: غير مدفوع — بانتظار تأكيد الإدارة.');
+    if(o.customer.payment)lines.push('طريقة الدفع المطلوبة: '+o.customer.payment);
+    if(o.customer.setupTime)lines.push('وقت التركيب: '+o.customer.setupTime);
+    if(o.customer.removalTime)lines.push('وقت الفك: '+o.customer.removalTime);
     lines.push('سيتواصل فريق الملكة لتأكيد التوفر والتفاصيل.');
     lines.push('📞 33317720');
     return lines.join('\n');
@@ -17068,14 +17079,16 @@ html.almV386Booting #app,html.almV386Booting body #app{opacity:1!important;visib
   window.sendCartWa=send;window.__v349SendCartWa=send;window.__almV406BuildOrder=buildOrder;window.__almV406AdminMessage=adminMessage;window.__almV406PublicImage=absPublic;
 
   function ensureKeys(){getCart().forEach((it,i)=>{if(!it.cartKey)it.cartKey='v406_'+String(it.number||'item')+'_'+i+'_'+Date.now()})}
-  function formState(){const ids=['custName','custPhone','custDate','custEndDate','custMap','custZone','custStreet','custHouse','custNote','deliveryArea'],o={};ids.forEach(id=>{const e=document.getElementById(id);if(e)o[id]=e.value});const pay=document.querySelector('input[name="payMethod"]:checked');if(pay)o.pay=pay.value;return o}
+  function formState(){const ids=['custName','custPhone','custDate','custEndDate','custSetupTime','custRemovalTime','custMap','custZone','custStreet','custHouse','custNote','deliveryArea'],o={};ids.forEach(id=>{const e=document.getElementById(id);if(e)o[id]=e.value});const pay=document.querySelector('input[name="payMethod"]:checked');if(pay)o.pay=pay.value;return o}
   function restoreState(o){if(!o)return;Object.keys(o).forEach(id=>{if(id==='pay')return;const e=document.getElementById(id);if(e)e.value=o[id]});if(o.pay){const p=[...document.querySelectorAll('input[name="payMethod"]')].find(x=>x.value===o.pay);if(p)p.checked=true}try{if(typeof refreshCartTotals==='function')refreshCartTotals();if(typeof updateCartSendState==='function')updateCartSendState()}catch(e){}}
-  function cartCondition(){let dep=0;try{dep=typeof depositRequiredFor==='function'?Number(depositRequiredFor(getCart(),total())):0}catch(e){}return dep>0?'العربون المطلوب لتأكيد الحجز: '+money(dep)+' ر.ق (50% من إجمالي الطلب). عند الإلغاء يُخصم مبلغ لا يقل عن 500 ر.ق من العربون.':'هذا الطلب نطاطيات/زحاليق فقط ولا يحتاج عربون، مع بقاء تأكيد التاريخ والتوفر من الإدارة.'}
+  function cartCondition(){if(!getCart().length)return '';let dep=0;try{dep=typeof depositRequiredFor==='function'?Number(depositRequiredFor(getCart(),total())):0}catch(e){}return dep>0?'العربون المطلوب لتأكيد الحجز: '+money(dep)+' ر.ق (50% من إجمالي الطلب). المتبقي بعد سداد العربون: '+money(total()-dep)+' ر.ق. عند الإلغاء يُخصم مبلغ لا يقل عن 500 ر.ق من العربون.':'هذا الطلب نطاطيات/زحاليق فقط ولا يحتاج عربون، مع بقاء تأكيد التاريخ والتوفر من الإدارة.'}
   function repairCart(){
     ensureKeys();const list=document.querySelectorAll('#modal .cartList .cartItem'),items=getCart();
     list.forEach((row,i)=>{const it=items[i];if(!it)return;const key=String(it.cartKey);row.dataset.cartKey=key;const btns=row.querySelectorAll('.qtyBox button');if(btns[0]){btns[0].removeAttribute('onclick');btns[0].onclick=()=>window.almV406CartChange(key,1)}if(btns[1]){btns[1].removeAttribute('onclick');btns[1].onclick=()=>window.almV406CartChange(key,-1)}const rem=row.querySelector('.removeBtn');if(rem){rem.removeAttribute('onclick');rem.onclick=()=>window.almV406CartRemove(key)}const image=row.querySelector('img');const chosen=it.selectedDecorImage||it.image||it.originalImage||'';if(image&&chosen){image.src=chosen;image.onerror=function(){const fb=it.originalImage||String(it.number)+'.jpg';if(this.src!==fb){this.src=fb;this.onerror=null}}}const mid=row.querySelector('.cartMid');if(mid&&it.selectedDecorLabel&&!mid.querySelector('.almV406SelectedImage'))mid.insertAdjacentHTML('beforeend','<div class="almV406SelectedImage">🖼️ الصورة المختارة: '+esc(it.selectedDecorLabel)+'</div>')});
-    const info=document.querySelector('#modal .modalInfo'),head=info&&info.querySelector('.modalHead');if(head&&!info.querySelector('.almV406CartCondition'))head.insertAdjacentHTML('afterend','<div class="almV406CartCondition">'+esc(cartCondition())+'</div>');
+    const info=document.querySelector('#modal .modalInfo'),head=info&&info.querySelector('.modalHead');if(head&&getCart().length&&!info.querySelector('.almV406CartCondition'))head.insertAdjacentHTML('afterend','<div class="almV406CartCondition">'+esc(cartCondition())+'</div>');refreshDeposit();
   }
+  function refreshDeposit(){const el=document.querySelector('#modal .almV406CartCondition');if(el){if(!getCart().length)el.remove();else if(el.textContent!==cartCondition())el.textContent=cartCondition();}const note=document.querySelector('#modal .deliveryWarning,#modal .deliveryFeeBox + .fieldNote');if(note&&getCart().length){const txt=cartSubtotal()<300?'الحد الأدنى لإجمالي قيمة الطلبات هو 300 ر.ق قبل مصاريف التوصيل.':deliveryLabel();if(note.textContent!==txt)note.textContent=txt;}}
+  const oldRefresh=refreshCartTotals;window.refreshCartTotals=refreshCartTotals=function(){const out=oldRefresh.apply(this,arguments);refreshDeposit();return out;};
   function saveAndOpen(state){try{if(typeof saveCart==='function')saveCart();else localStorage.setItem('almalikaCart',JSON.stringify(getCart()))}catch(e){};window.openCart();setTimeout(()=>restoreState(state),0)}
   window.almV406CartChange=function(key,delta){const state=formState(),c=getCart(),i=c.findIndex(x=>String(x.cartKey)===String(key));if(i<0)return;c[i].qty=Math.max(0,Number(c[i].qty||1)+Number(delta||0));if(c[i].qty<=0)c.splice(i,1);saveAndOpen(state)};
   window.almV406CartRemove=function(key){const state=formState(),c=getCart(),i=c.findIndex(x=>String(x.cartKey)===String(key));if(i>=0)c.splice(i,1);saveAndOpen(state)};
@@ -17135,7 +17148,7 @@ html.almV386Booting #app,html.almV386Booting body #app{opacity:1!important;visib
     const unit=pack.price+(extra?650:0);
     return {pack,extra,occasion,note,label,unit};
   }
-  window.almPhotoTotal=function(){const el=document.getElementById('almPhotoTotal');if(el)el.textContent=selection().unit+' ر.ق';};
+  window.almPhotoTotal=function(){const el=document.getElementById('almPhotoTotal');if(el)el.textContent=selection().unit+' ر.ق';const link=document.getElementById('almPhotoInquiry');if(link)link.href=photoInquiryUrl();};
   window.almPhotoAdd=function(){
     const x=selection();
     if(bookingInfoForCatalog(num,getCatalogEventDate(),getCatalogEventEndDate())){alert('يرجى التواصل لتأكيد توفر الفوتوبوث في التاريخ المختار.');return;}
@@ -17150,16 +17163,134 @@ html.almV386Booting #app,html.almV386Booting body #app{opacity:1!important;visib
     if(typeof showToast==='function')showToast('تمت إضافة باقة الفوتوبوث إلى السلة');
     closeModal();setTimeout(openCart,100);
   };
-  window.almPhotoWhatsapp=function(){
+  function photoInquiryUrl(){
     const x=selection();
     const msg=['مرحباً شركة الملكة، أرغب بالاستفسار عن فوتوبوث المرايا.',x.label,'الإجمالي: '+x.unit+' ر.ق',x.occasion?'المناسبة: '+x.occasion:'',x.note?'ملاحظات: '+x.note:''].filter(Boolean).join('\n');
-    window.open('https://wa.me/97433317720?text='+encodeURIComponent(msg),'_blank','noopener');
-  };
+    return 'https://wa.me/97433317720?text='+encodeURIComponent(msg);
+  }
+  window.almPhotoWhatsapp=function(){location.assign(photoInquiryUrl());};
   window.openProduct=openProduct=function(n){
     if(Number(n)!==num)return previousOpen.apply(this,arguments);
-    modal.innerHTML='<div class="modalBox detailed almPhotoModal"><div class="modalPic"><img src="700.jpg" alt="مرايا الملكة للتصوير الفوري"></div><div class="modalInfo"><div class="modalHead"><h2>فوتوبوث المرايا للتصوير الفوري</h2><button type="button" class="close" onclick="closeModal()" aria-label="إغلاق">×</button></div><p class="detailIntro">صور فورية تذكارية لجميع المناسبات. تشمل الباقات موظفة متخصصة والتوصيل والتركيب داخل الدوحة.</p><h3>اختر باقتك</h3><div class="priceChoiceGrid">'+p.packageOptions.map((pack,i)=>'<label class="priceChoice"><input type="radio" name="almPhotoPack" value="'+i+'" '+(i===0?'checked':'')+' onchange="almPhotoTotal()"><span>'+esc(pack.label)+'</span><b>'+pack.price+' ر.ق</b></label>').join('')+'</div><label class="almPhotoExtra"><input type="checkbox" id="almPhotoBackdrop" onchange="almPhotoTotal()"> خلفية تصوير مع بنر (+650 ر.ق)</label><label class="almPhotoField">نوع المناسبة<select id="almPhotoOccasion"><option value="">اختر المناسبة (اختياري)</option><option>زواج</option><option>خطوبة</option><option>عيد ميلاد</option><option>تخرج</option><option>مدارس</option><option>فعالية شركات</option><option>مناسبة أخرى</option></select></label><label class="almPhotoField">ملاحظات<textarea id="almPhotoNote" placeholder="أي تفاصيل إضافية (اختياري)"></textarea></label><div class="cartTotal">سعر الباقة: <strong id="almPhotoTotal">1200 ر.ق</strong></div><div class="modalActions"><button type="button" onclick="almPhotoAdd()">إضافة إلى السلة</button><button type="button" style="background:#178d49;color:white" onclick="almPhotoWhatsapp()">استفسار واتساب</button></div></div></div>';
-    modal.classList.add('show');
+    modal.innerHTML='<div class="modalBox detailed almPhotoModal"><div class="modalPic"><img src="700.jpg" alt="مرايا الملكة للتصوير الفوري"></div><div class="modalInfo"><div class="modalHead"><h2>فوتوبوث المرايا للتصوير الفوري</h2><button type="button" class="close" onclick="closeModal()" aria-label="إغلاق">×</button></div><p class="detailIntro">صور فورية تذكارية لجميع المناسبات. تشمل الباقات موظفة متخصصة والتوصيل والتركيب داخل الدوحة.</p><h3>اختر باقتك</h3><div class="priceChoiceGrid">'+p.packageOptions.map((pack,i)=>'<label class="priceChoice"><input type="radio" name="almPhotoPack" value="'+i+'" '+(i===0?'checked':'')+' onchange="almPhotoTotal()"><span>'+esc(pack.label)+'</span><b>'+pack.price+' ر.ق</b></label>').join('')+'</div><label class="almPhotoExtra"><input type="checkbox" id="almPhotoBackdrop" onchange="almPhotoTotal()"> خلفية تصوير مع بنر (+650 ر.ق)</label><label class="almPhotoField">نوع المناسبة<select id="almPhotoOccasion" onchange="almPhotoTotal()"><option value="">اختر المناسبة (اختياري)</option><option>زواج</option><option>خطوبة</option><option>عيد ميلاد</option><option>تخرج</option><option>مدارس</option><option>فعالية شركات</option><option>مناسبة أخرى</option></select></label><label class="almPhotoField">ملاحظات<textarea id="almPhotoNote" oninput="almPhotoTotal()" placeholder="أي تفاصيل إضافية (اختياري)"></textarea></label><div class="cartTotal">سعر الباقة: <strong id="almPhotoTotal">1200 ر.ق</strong></div><div class="modalActions"><button type="button" onclick="almPhotoAdd()">إضافة إلى السلة</button><a id="almPhotoInquiry" style="background:#178d49;color:white" href="https://wa.me/97433317720">استفسار واتساب</a></div></div></div>';
+    modal.classList.add('show');almPhotoTotal();
   };
+})();
+</script>
+
+<style id="alm-checkout-clarity">
+#modal .almCheckoutField{display:grid;gap:5px;font-weight:800}
+#modal .almCheckoutField input{width:100%;min-width:0}
+#modal .payChoices{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+#modal .payChoices .fieldNote{grid-column:1/-1;line-height:1.65}
+</style>
+<script id="alm-checkout-validation-direct-whatsapp">
+(function(){
+ const val=id=>String(document.getElementById(id)?.value||'').trim();
+ function inquiry(n){
+   const p=products.find(x=>Number(x.number)===Number(n));
+   const msg=p?'السلام عليكم، أريد الاستفسار عن '+p.name+' (#'+p.number+') من شركة الملكة للحفلات.':'السلام عليكم، أريد الاستفسار عن خدمات شركة الملكة للحفلات.';
+   return 'https://wa.me/97433317720?text='+encodeURIComponent(msg);
+ }
+ window.generalWa=generalWa=function(){location.assign(inquiry());};
+ window.productInquiryWa=productInquiryWa=function(n){location.assign(inquiry(n));};
+ window.quickWa=quickWa=function(n){location.assign(inquiry(n));};
+ // The legacy capture handler cancels some inquiry buttons before their onclick.
+ // Handle just those contact buttons first, without touching send-cart or share actions.
+ window.addEventListener('click',function(e){
+   const b=e.target?.closest?.('button');
+   if(!b)return;
+   const on=b.getAttribute('onclick')||'';
+   if(/\b(?:generalWa|productInquiryWa|quickWa)\s*\(/.test(on)){
+     e.preventDefault();e.stopImmediatePropagation();
+     const m=on.match(/\b(?:productInquiryWa|quickWa)\s*\(\s*(\d+)/);
+     location.assign(inquiry(m?Number(m[1]):undefined));
+   }
+ },true);
+ window.validateCustomerData=validateCustomerData=function(show=true){
+   const missing=[];
+   if(!cart.length)missing.push('السلة فارغة');
+   else if(cartSubtotal()<300)missing.push('الحد الأدنى للطلب 300 ر.ق');
+   if(!val('custName'))missing.push('اسم العميل');
+   const phone=val('custPhone').replace(/[\s()+-]/g,'');
+   if(!/^\d{7,15}$/.test(phone))missing.push('رقم جوال صحيح');
+   const d=val('custDate'),end=val('custEndDate');
+   if(!d)missing.push('تاريخ الحجز');
+   else if(end&&end<d)missing.push('تاريخ النهاية لا يمكن أن يسبق البداية');
+   if(!val('custMap')&&!(val('custZone')&&val('custStreet')&&val('custHouse')))missing.push('عنوان المناسبة: رابط الخريطة أو المنطقة والشارع والمنزل');
+   if(!document.querySelector('input[name="payMethod"]:checked'))missing.push('طريقة الدفع');
+   if(missing.length&&show)alert('يرجى استكمال البيانات: \n- '+missing.join('\n- '));
+   return missing.length===0;
+ };
+ window.updateCartSendState=updateCartSendState=function(){
+   const b=document.getElementById('sendCartBtn');if(!b)return;
+   const ok=validateCustomerData(false);
+   b.classList.toggle('sendDisabled',!ok);
+   b.title=ok?'':'أكمل بيانات الحجز قبل الإرسال';
+ };
+ const previousOpenCart=openCart;
+ window.openCart=openCart=function(){
+   const out=previousOpenCart.apply(this,arguments);
+   setTimeout(function(){
+     if(!document.querySelector('#modal .cartModal'))return;
+     const date=document.getElementById('custDate');
+     const first=cart.find(p=>p.bookingDate);
+     if(date&&!date.value&&first)date.value=first.bookingDate;
+     updateCartSendState();
+   },180);
+   return out;
+ };
+})();
+</script>
+
+<style id="alm-bank-transfer-style">
+#modal .almBankTransfer{grid-column:1/-1;min-width:0;display:block;padding:16px;border:1px solid #d6c19a;border-radius:18px;background:#fffdf7;text-align:right;color:#442839;line-height:1.7}
+#modal .almBankTransfer[hidden]{display:none!important}
+#modal .almBankTransfer h3{margin:0 0 10px;font-size:18px;color:#7b2d55}
+#modal .almBankTransfer p{margin:5px 0}
+#modal .almBankEnglish{text-align:right;font-size:13px;color:#76636c}
+#modal .almBankRows{display:grid;gap:6px;margin:12px 0}
+#modal .almBankRows label{font-weight:800}
+#modal .almBankCopyRow{display:flex;gap:7px;align-items:stretch;min-width:0}
+#modal .almBankCopyRow input{flex:1;min-width:0;width:100%;padding:10px 7px;background:white!important;border:1px solid #e0d3c3!important;color:#222!important;font-family:Arial,sans-serif;font-size:13px!important;font-weight:700;text-align:left;text-overflow:clip;border-radius:9px}
+#modal .almBankCopyRow button{flex:none;padding:9px 11px;border-radius:9px;color:white;background:#7b2d55;font-weight:800;font-size:13px}
+#modal .almBankDue{background:#fff2d8;border-radius:10px;padding:9px;text-align:center;font-weight:900;color:#683247}
+#modal .almBankNote{font-size:13px;color:#665761}
+#modal .almBankReceipt{display:block;border-radius:12px;background:#128c4d;color:#fff;text-align:center;padding:11px;margin-top:12px;font-weight:900}
+#modal #almBankCopyStatus{font-size:13px;color:#345e46;text-align:center}
+@media(max-width:420px){#modal .almBankCopyRow{flex-wrap:wrap}#modal .almBankCopyRow input{flex-basis:100%;text-align:center;font-size:12.5px!important}#modal .almBankCopyRow button{flex:1}}
+</style>
+<script id="alm-bank-transfer-script">
+(function(){
+ const phone='97433317720';
+ const fmt=n=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2});
+ function syncBankPanel(){
+   const panel=document.getElementById('almBankTransferPanel');
+   if(!panel)return;
+   const method=document.querySelector('input[name="payMethod"]:checked')?.value||'';
+   const show=method==='تحويل بنكي'&&cart.length>0;
+   panel.hidden=!show;
+   if(!show)return;
+   const total=cartTotal(),dep=depositRequiredFor(cart,total),balance=Math.max(0,total-dep);
+   const due=document.getElementById('almBankDue');
+   due.textContent=dep>0?'العربون بعد التأكيد: '+fmt(dep)+' ر.ق — المتبقي بعد سداده: '+fmt(balance)+' ر.ق':'الإجمالي: '+fmt(total)+' ر.ق — لا يلزم عربون، يرجى التنسيق مع الإدارة.';
+   const msg=['السلام عليكم، أريد إرسال إيصال التحويل لشركة الملكة.','إجمالي طلب الحجز: '+fmt(total)+' ر.ق',dep>0?'العربون المطلوب: '+fmt(dep)+' ر.ق':'لا يلزم عربون','سأرفق صورة الإيصال في المحادثة.'].join('\n');
+   document.getElementById('almBankReceipt').href='https://wa.me/'+phone+'?text='+encodeURIComponent(msg);
+ }
+ window.almCopyBank=async function(id){
+   const input=document.getElementById(id),status=document.getElementById('almBankCopyStatus');
+   if(!input||!['almBankAccount','almBankIban'].includes(id))return;
+   try{if(!navigator.clipboard?.writeText)throw Error('clipboard unavailable');await navigator.clipboard.writeText(input.value);if(status)status.textContent='تم النسخ بنجاح.';return;}catch(e){}
+   input.focus();input.select();input.setSelectionRange(0,input.value.length);
+   let copied=false;try{copied=document.execCommand('copy')}catch(e){}
+   if(status)status.textContent=copied?'تم النسخ بنجاح.':'حدد الرقم واضغط نسخ من قائمة الجوال.';
+ };
+ const oldUpdate=updateCartSendState;
+ window.updateCartSendState=updateCartSendState=function(){const out=oldUpdate.apply(this,arguments);syncBankPanel();return out;};
+ const oldRefresh=refreshCartTotals;
+ window.refreshCartTotals=refreshCartTotals=function(){const out=oldRefresh.apply(this,arguments);syncBankPanel();return out;};
+ const oldOpen=openCart;
+ window.openCart=openCart=function(){const out=oldOpen.apply(this,arguments);syncBankPanel();setTimeout(syncBankPanel,220);return out;};
+ document.addEventListener('change',function(e){if(e.target?.name==='payMethod'||e.target?.id==='deliveryArea')syncBankPanel();});
 })();
 </script>
 
