@@ -6391,7 +6391,7 @@ function cleanCartBookingLine(x,p){
   return s;
 }
 
-function openCart(){modal.innerHTML=`<div class="modalBox cartModal"><div class="modalInfo"><div class="modalHead"><h2>🛒 سلة الحجز</h2><button class="close" onclick="closeModal()">×</button></div>${cart.length?`<div class="cartList">${cart.map(p=>`<div class="cartItem"><div class="qtyBox"><button onclick="changeQty(${p.number},1)">+</button><b>${p.qty||1}</b><button onclick="changeQty(${p.number},-1)">−</button><button class="removeBtn" onclick="removeFromCart(${p.number})">×</button></div><div class="cartMid"><h3>#${p.number} - ${esc(p.name)}</h3><p>${esc(p.category)}</p><div class="cartPriceMain">${Number(p.selectedPrice||price(p))} ر.ق</div><div class="cartSelectionText">الكمية: ${p.qty||1}${p.selectionLabel?' — '+esc(p.selectionLabel):''}</div><div class="bookingSummary">${(p.bookingSummary||[]).map(x=>esc(cleanCartBookingLine(x,p))).filter(Boolean).join('<br>')}${p.itemNote?'<br>📝 '+esc(p.itemNote):''}</div></div><img src="${esc(p.selectedDecorImage||p.image||`${p.number}.jpg`)}" onerror="this.src='${p.originalImage||p.image||`${p.number}.jpg`}';this.onerror=null"></div>`).join('')}</div><div class="cartTotal"><div class="moneySummary"><div class="moneyRow"><span>إجمالي المنتجات</span><b><span id="cartSubtotalView">${cartSubtotal()}</span> ر.ق</b></div>${deliveryNoticeHtml()}<div class="moneyRow"><span>مصاريف التوصيل</span><b><span id="deliveryFeeView">${deliveryFee()}</span> ر.ق</b></div><div class="deliveryStatus" id="deliveryLabelView">${deliveryLabel()}</div><div class="moneyRow totalFinal"><span>الإجمالي النهائي</span><b><span id="cartTotalView">${cartTotal()}</span> ر.ق</b></div></div></div><div class="cartForm"><input id="custName" oninput="updateCartSendState()" placeholder="اسم العميل *"><input id="custPhone" oninput="updateCartSendState()" placeholder="رقم الجوال *"><label class="almCheckoutField"><span>تاريخ بداية الحجز *</span><input id="custDate" type="date" onchange="updateCartSendState()" oninput="updateCartSendState()" aria-label="تاريخ بداية الحجز"></label><label class="almCheckoutField"><span>تاريخ نهاية الحجز (اختياري)</span><input id="custEndDate" type="date" onchange="updateCartSendState()" oninput="updateCartSendState()" aria-label="تاريخ نهاية الحجز"></label><label class="almCheckoutField"><span>وقت التركيب (اختياري)</span><input id="custSetupTime" type="time" aria-label="وقت التركيب"></label><label class="almCheckoutField"><span>وقت الفك (اختياري)</span><input id="custRemovalTime" type="time" aria-label="وقت الفك"></label><input id="custMap" oninput="updateCartSendState()" placeholder="رابط خرائط Google للموقع"><div class="cartMapRow"><button onclick="useMyLocation()" type="button">📍 استخدام موقعي الحالي</button><span class="fieldNote">أو اكتب البيانات اليدوية التالية</span></div><input id="custZone" oninput="updateCartSendState()" placeholder="رقم المنطقة"><input id="custStreet" oninput="updateCartSendState()" placeholder="رقم الشارع"><input id="custHouse" oninput="updateCartSendState()" placeholder="رقم المنزل"><div class="payChoices"><label><input type="radio" name="payMethod" value="كاش" checked onchange="updateCartSendState()"> كاش</label><label><input type="radio" name="payMethod" value="تحويل بنكي" onchange="updateCartSendState()"> تحويل بنكي</label><label><input type="radio" name="payMethod" value="بطاقة إلكترونية - طلب رابط دفع بعد التأكيد" onchange="updateCartSendState()"> بطاقة إلكترونية (طلب رابط دفع)</label><div class="fieldNote full">الدفع الإلكتروني المباشر قيد التفعيل. لا يتم خصم أي مبلغ من الموقع حاليًا. يؤكد فريق الملكة التوفر وطريقة السداد أولًا.</div></div><section id="almBankTransferPanel" class="full almBankTransfer" hidden aria-label="بيانات التحويل البنكي">  <h3>التحويل البنكي إلى مصرف قطر الإسلامي (QIB)</h3>  <p>اسم المستفيد: الملكة للتجارة للألعاب الترفيهية</p>  <p dir="ltr" class="almBankEnglish">ALmalika Trading games</p>  <div class="almBankRows">    <label for="almBankAccount">رقم الحساب</label>    <div class="almBankCopyRow"><input type="text" id="almBankAccount" value="0150358760018" readonly dir="ltr" inputmode="none" aria-label="رقم الحساب"><button type="button" onclick="almCopyBank('almBankAccount')">نسخ</button></div>    <label for="almBankIban">رقم الآيبان (IBAN)</label>    <div class="almBankCopyRow"><input type="text" id="almBankIban" value="QA89QISB000000000150358760018" readonly dir="ltr" inputmode="none" aria-label="رقم الآيبان"><button type="button" onclick="almCopyBank('almBankIban')">نسخ الآيبان</button></div>  </div>  <p id="almBankDue" class="almBankDue" aria-live="polite"></p>  <p class="almBankNote">يرجى تأكيد التوفر مع الإدارة قبل التحويل. بعد التحويل افتح واتساب وأرفق صورة الإيصال يدويًا؛ الحجز لا يتأكد تلقائيًا.</p>  <a class="almBankReceipt" id="almBankReceipt" href="https://wa.me/97433317720">إرسال إيصال التحويل عبر واتساب</a>  <div id="almBankCopyStatus" role="status" aria-live="polite"></div></section><textarea id="custNote" class="full" placeholder="ملاحظات عامة للطلب"></textarea></div><div class="modalActions" style="grid-template-columns:repeat(4,minmax(0,1fr));gap:8px"><button id="sendCartBtn" class="sendDisabled" onclick="sendCartWa()" style="background:var(--green);color:#fff">إرسال السلة واتساب</button><button onclick="shareCartToFriend()" style="background:#111;color:#fff">تحويل السلة لصديق</button><button onclick="clearCart()">تفريغ السلة</button><button onclick="closeModal()">متابعة التسوق</button></div>`:'<div class="empty">السلة فارغة — اضغط “احجزها” من أي منتج لإدخال بيانات الحجز.</div><div class="modalActions"><button onclick="closeModal()">متابعة التسوق</button><button onclick="generalWa()" style="background:var(--green);color:#fff">استفسار واتساب</button></div>'}</div></div>`; modal.classList.add('show'); setTimeout(updateCartSendState,0)}
+function openCart(){modal.innerHTML=`<div class="modalBox cartModal"><div class="modalInfo"><div class="modalHead"><h2>🛒 سلة الحجز</h2><button class="close" onclick="closeModal()">×</button></div>${cart.length?`<div class="cartList">${cart.map(p=>`<div class="cartItem"><div class="qtyBox"><button onclick="changeQty(${p.number},1)">+</button><b>${p.qty||1}</b><button onclick="changeQty(${p.number},-1)">−</button><button class="removeBtn" onclick="removeFromCart(${p.number})">×</button></div><div class="cartMid"><h3>#${p.number} - ${esc(p.name)}</h3><p>${esc(p.category)}</p><div class="cartPriceMain">${Number(p.selectedPrice||price(p))} ر.ق</div><div class="cartSelectionText">الكمية: ${p.qty||1}${p.selectionLabel?' — '+esc(p.selectionLabel):''}</div><div class="bookingSummary">${(p.bookingSummary||[]).map(x=>esc(cleanCartBookingLine(x,p))).filter(Boolean).join('<br>')}${p.itemNote?'<br>📝 '+esc(p.itemNote):''}</div></div><img src="${esc(p.selectedDecorImage||p.image||`${p.number}.jpg`)}" onerror="this.src='${p.originalImage||p.image||`${p.number}.jpg`}';this.onerror=null"></div>`).join('')}</div><div class="cartTotal"><div class="moneySummary"><div class="moneyRow"><span>إجمالي المنتجات</span><b><span id="cartSubtotalView">${cartSubtotal()}</span> ر.ق</b></div>${deliveryNoticeHtml()}<div class="moneyRow"><span>مصاريف التوصيل</span><b><span id="deliveryFeeView">${deliveryFee()}</span> ر.ق</b></div><div class="deliveryStatus" id="deliveryLabelView">${deliveryLabel()}</div><div class="moneyRow totalFinal"><span>الإجمالي النهائي</span><b><span id="cartTotalView">${cartTotal()}</span> ر.ق</b></div></div></div><div class="cartForm"><input id="custName" oninput="updateCartSendState()" placeholder="اسم العميل *"><input id="custPhone" oninput="updateCartSendState()" placeholder="رقم الجوال *"><label class="almCheckoutField"><span>تاريخ بداية الحجز *</span><span class="almPicker almPickerRequired"><span class="almPickerText" aria-hidden="true">اختر تاريخ البداية</span><span class="almPickerIcon" aria-hidden="true">📅</span><input id="custDate" type="date" onchange="updateCartSendState()" oninput="updateCartSendState()" aria-label="تاريخ بداية الحجز" dir="ltr" lang="en-GB" data-alm-empty="اختر تاريخ البداية"></span></label><label class="almCheckoutField"><span>تاريخ نهاية الحجز (اختياري)</span><span class="almPicker"><span class="almPickerText" aria-hidden="true">اختر تاريخ النهاية</span><span class="almPickerIcon" aria-hidden="true">📅</span><input id="custEndDate" type="date" onchange="updateCartSendState()" oninput="updateCartSendState()" aria-label="تاريخ نهاية الحجز" dir="ltr" lang="en-GB" data-alm-empty="اختر تاريخ النهاية"></span></label><label class="almCheckoutField"><span>وقت التركيب (اختياري)</span><span class="almPicker"><span class="almPickerText" aria-hidden="true">اختر وقت التركيب</span><span class="almPickerIcon" aria-hidden="true">◷</span><input id="custSetupTime" type="time" aria-label="وقت التركيب" dir="ltr" lang="en-GB" data-alm-empty="اختر وقت التركيب"></span></label><label class="almCheckoutField"><span>وقت الفك (اختياري)</span><span class="almPicker"><span class="almPickerText" aria-hidden="true">اختر وقت الفك</span><span class="almPickerIcon" aria-hidden="true">◷</span><input id="custRemovalTime" type="time" aria-label="وقت الفك" dir="ltr" lang="en-GB" data-alm-empty="اختر وقت الفك"></span></label><input id="custMap" oninput="updateCartSendState()" placeholder="رابط خرائط Google للموقع"><div class="cartMapRow"><button onclick="useMyLocation()" type="button">📍 استخدام موقعي الحالي</button><span class="fieldNote">أو اكتب البيانات اليدوية التالية</span></div><input id="custZone" oninput="updateCartSendState()" placeholder="رقم المنطقة"><input id="custStreet" oninput="updateCartSendState()" placeholder="رقم الشارع"><input id="custHouse" oninput="updateCartSendState()" placeholder="رقم المنزل"><div class="payChoices"><label><input type="radio" name="payMethod" value="كاش" checked onchange="updateCartSendState()"> كاش</label><label><input type="radio" name="payMethod" value="تحويل بنكي" onchange="updateCartSendState()"> تحويل بنكي</label><label><input type="radio" name="payMethod" value="بطاقة إلكترونية - طلب رابط دفع بعد التأكيد" onchange="updateCartSendState()"> بطاقة إلكترونية (طلب رابط دفع)</label><div class="fieldNote full">الدفع الإلكتروني المباشر قيد التفعيل. لا يتم خصم أي مبلغ من الموقع حاليًا. يؤكد فريق الملكة التوفر وطريقة السداد أولًا.</div></div><section id="almBankTransferPanel" class="full almBankTransfer" hidden aria-label="بيانات التحويل البنكي">  <h3>التحويل البنكي إلى مصرف قطر الإسلامي (QIB)</h3>  <p>اسم المستفيد: الملكة للتجارة للألعاب الترفيهية</p>  <p dir="ltr" class="almBankEnglish">ALmalika Trading games</p>  <div class="almBankRows">    <label for="almBankAccount">رقم الحساب</label>    <div class="almBankCopyRow"><input type="text" id="almBankAccount" value="0150358760018" readonly dir="ltr" inputmode="none" aria-label="رقم الحساب"><button type="button" onclick="almCopyBank('almBankAccount')">نسخ</button></div>    <label for="almBankIban">رقم الآيبان (IBAN)</label>    <div class="almBankCopyRow"><input type="text" id="almBankIban" value="QA89QISB000000000150358760018" readonly dir="ltr" inputmode="none" aria-label="رقم الآيبان"><button type="button" onclick="almCopyBank('almBankIban')">نسخ الآيبان</button></div>  </div>  <p id="almBankDue" class="almBankDue" aria-live="polite"></p>  <p class="almBankNote">يرجى تأكيد التوفر مع الإدارة قبل التحويل. بعد التحويل افتح واتساب وأرفق صورة الإيصال يدويًا؛ الحجز لا يتأكد تلقائيًا.</p>  <a class="almBankReceipt" id="almBankReceipt" href="https://wa.me/97433317720">إرسال إيصال التحويل عبر واتساب</a>  <div id="almBankCopyStatus" role="status" aria-live="polite"></div></section><textarea id="custNote" class="full" placeholder="ملاحظات عامة للطلب"></textarea></div><div class="modalActions" style="grid-template-columns:repeat(4,minmax(0,1fr));gap:8px"><button id="sendCartBtn" class="sendDisabled" onclick="sendCartWa()" style="background:var(--green);color:#fff">إرسال السلة واتساب</button><button onclick="shareCartToFriend()" style="background:#111;color:#fff">تحويل السلة لصديق</button><button onclick="clearCart()">تفريغ السلة</button><button onclick="closeModal()">متابعة التسوق</button></div>`:'<div class="empty">السلة فارغة — اضغط “احجزها” من أي منتج لإدخال بيانات الحجز.</div><div class="modalActions"><button onclick="closeModal()">متابعة التسوق</button><button onclick="generalWa()" style="background:var(--green);color:#fff">استفسار واتساب</button></div>'}</div></div>`; modal.classList.add('show'); setTimeout(updateCartSendState,0)}
 async function shareToFriend(n){
   const p=products.find(x=>Number(x.number)===Number(n)); if(!p)return;
   const opts=optList(p).map(o=>`- ${o.label}: ${Number(o.price||0)} ر.ق${o.note?' ('+o.note+')':''}`).join('\n');
@@ -17633,6 +17633,82 @@ html.almPhotoNow .header .searchRow{display:none!important}
 .almPhotoInline .almPChoice:has(input:checked){padding:9px!important}
 }
 </style>
+
+<style id="alm-cart-date-picker-style">
+#modal > .modalBox.cartModal .cartForm > .almCheckoutField > .almPicker{
+  display:block!important;position:relative!important;width:100%!important;min-width:0!important;min-height:46px!important;box-sizing:border-box!important;
+}
+#modal > .modalBox.cartModal .cartForm .almPicker > input{
+  min-width:0!important;width:100%!important;max-width:100%!important;min-height:46px!important;height:46px!important;box-sizing:border-box!important;direction:ltr!important;text-align:center!important;
+}
+#modal > .modalBox.cartModal .cartForm .almPickerText,#modal > .modalBox.cartModal .cartForm .almPickerIcon{display:none!important}
+#modal > .modalBox.cartModal .cartForm .almPicker.almPickerReady{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;
+  border:1px solid #eadce4!important;background:#faf8f9!important;border-radius:12px!important;padding:10px 13px!important;
+}
+#modal > .modalBox.cartModal .cartForm .almPicker.almPickerReady.almPickerRequired{
+  border:2px solid #c5a543!important;background:#fffbec!important;
+}
+#modal > .modalBox.cartModal .cartForm .almPicker.almPickerReady:focus-within{
+  border-color:#a91d55!important;outline:2px solid #f5d3e2!important;
+}
+#modal > .modalBox.cartModal .cartForm .almPicker.almPickerReady > .almPickerText{
+  display:block!important;flex:1!important;min-width:0!important;font-size:14px!important;color:#705463!important;line-height:1.5!important;font-weight:800!important;text-align:right!important;
+}
+#modal > .modalBox.cartModal .cartForm .almPicker.almPickerReady.almPickerHasValue > .almPickerText{
+  color:#532139!important;font-weight:900!important;font-variant-numeric:tabular-nums!important;
+}
+#modal > .modalBox.cartModal .cartForm .almPicker.almPickerReady > .almPickerIcon{
+  display:block!important;font-size:17px!important;line-height:1!important;flex:0 0 auto!important;
+}
+#modal > .modalBox.cartModal .cartForm .almPicker.almPickerReady > input{
+  position:absolute!important;inset:0!important;opacity:0!important;z-index:2!important;cursor:pointer!important;
+  height:100%!important;width:100%!important;margin:0!important;padding:0!important;border:0!important;
+}
+#modal > .modalBox.cartModal .cartForm .almPicker.almPickerReady > input::-webkit-calendar-picker-indicator{
+  position:absolute;inset:0;width:100%;height:100%;margin:0;cursor:pointer;
+}
+</style>
+<script id="alm-cart-date-picker-script">
+(function(){
+  const ids=['custDate','custEndDate','custSetupTime','custRemovalTime'];
+  function labelFor(el){
+    if(!el.value)return el.dataset.almEmpty||'اختر';
+    if(el.type==='date'){
+      const m=el.value.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      return m?m[3]+'/'+m[2]+'/'+m[1]:el.value;
+    }
+    const m=el.value.match(/^(\d{2}):(\d{2})/);
+    if(!m)return el.value;
+    const h=Number(m[1]);return (h%12||12)+':'+m[2]+(h<12?' ص':' م');
+  }
+  function sync(){
+    ids.forEach(id=>{
+      const input=document.getElementById(id),wrap=input?.closest('.almPicker');
+      if(!wrap)return;
+      const text=wrap.querySelector('.almPickerText');
+      if(text){const value=labelFor(input);if(text.textContent!==value)text.textContent=value;text.dir=input.value&&input.type==='date'?'ltr':'rtl';}
+      wrap.classList.toggle('almPickerHasValue',!!input.value);
+      if(typeof input.showPicker==='function'&&!input.dataset.almPickerFallback){
+        wrap.classList.add('almPickerReady');
+        if(!input.dataset.almPickerBound){
+          input.dataset.almPickerBound='1';
+          input.addEventListener('click',function(){
+            try{this.showPicker()}catch(e){this.dataset.almPickerFallback='1';wrap.classList.remove('almPickerReady');}
+          });
+          input.addEventListener('change',()=>setTimeout(sync,0));
+          input.addEventListener('input',()=>setTimeout(sync,0));
+        }
+      }
+    });
+  }
+  const oldState=updateCartSendState;
+  window.updateCartSendState=updateCartSendState=function(){const r=oldState.apply(this,arguments);sync();return r;};
+  const oldOpen=openCart;
+  window.openCart=openCart=function(){const r=oldOpen.apply(this,arguments);sync();setTimeout(sync,240);return r;};
+  document.addEventListener('change',e=>{if(ids.includes(e.target?.id))setTimeout(sync,0);});
+})();
+</script>
 
 </body>
 </html>
