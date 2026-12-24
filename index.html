@@ -16912,10 +16912,37 @@ html.almV386Booting #app,html.almV386Booting body #app{opacity:1!important;visib
     snacks:{short:'السناك',icon:'🍿',image:'401.jpg',title:'السناك والعربات'},
     events:{short:'الحفلات',icon:'🎀',image:'201.jpg',title:'تجهيز الحفلات'},
     rentals:{short:'الطاولات',icon:'🪑',image:'320.jpg',title:'الطاولات والكراسي والشخصيات'},
-    offers:{short:'العروض',icon:'🎁',image:'200.jpg',title:'العروض والبكجات'},
+    offers:{short:'العروض',icon:'🎁',image:'612.jpg',title:'العروض والبكجات'},
     other:{short:'أخرى',icon:'✨',image:'303.jpg',title:'بنود أخرى'}
   };
   const order=['photobooth','bouncies','snacks','events','rentals','offers','other'];
+  // Deliberately different catalog entries from all category images.
+  const gallerySets=[[21,403,209,324],[34,406,206,350],[47,408,211,300]];
+  let galleryPage=0;
+  try{const previous=Number(sessionStorage.getItem('almHomeGalleryPage')??-1);galleryPage=(Number.isInteger(previous)?previous+1:0)%gallerySets.length;sessionStorage.setItem('almHomeGalleryPage',String(galleryPage));}catch(e){}
+  function galleryCards(){
+    return gallerySets[galleryPage].map(n=>products.find(p=>Number(p.number)===n)).filter(Boolean).map(cardHome).join('');
+  }
+  function renderGallery(){
+    return '<section class="almHomeSection almGallery" aria-labelledby="almGalleryTitle"><div class="almHomeSectionHead almGalleryHead"><div><h2 id="almGalleryTitle">أفكار لحفلتك</h2><p>تشكيلة متجددة من معدات الملكة</p></div><button type="button" id="almGalleryNext" class="almGalleryNext" aria-controls="almGalleryGrid"><span aria-hidden="true">↻</span> خيارات أخرى</button></div><div id="almGalleryGrid" class="almHomeItemGrid almGalleryGrid">'+galleryCards()+'</div><div class="almGalleryPosition" id="almGalleryPosition" role="status" aria-live="polite">مجموعة '+(galleryPage+1)+' من '+gallerySets.length+'</div></section>';
+  }
+  function initGallery(a){
+    const next=a.querySelector('#almGalleryNext'),grid=a.querySelector('#almGalleryGrid');
+    if(!next||!grid)return;
+    next.addEventListener('click',()=>{
+      galleryPage=(galleryPage+1)%gallerySets.length;
+      try{sessionStorage.setItem('almHomeGalleryPage',String(galleryPage))}catch(e){}
+      grid.innerHTML=galleryCards();
+      document.getElementById('almGalleryPosition').textContent='مجموعة '+(galleryPage+1)+' من '+gallerySets.length;
+      grid.querySelectorAll('.almHomeItem').forEach((card,i)=>{card.style.setProperty('--almDelay',i*45+'ms');card.classList.add('almGalleryArrive')});
+    });
+    if('IntersectionObserver' in window&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+      const io=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('almGalleryArrive');io.unobserve(e.target)}})},{threshold:.16});
+      a.querySelectorAll('.almHomeCategory,.almGalleryGrid .almHomeItem').forEach(card=>io.observe(card));
+      // Stop observing detached cards after switching sections.
+      setTimeout(()=>io.disconnect(),30000);
+    }
+  }
   function sectionKey(){try{return current||'home'}catch(e){return'home'}}
   function counts(){const out={};products.forEach(p=>{const k=sectionOf(p);out[k]=(out[k]||0)+1});return out}
   function navButton(s){
@@ -16950,9 +16977,10 @@ html.almV386Booting #app,html.almV386Booting body #app{opacity:1!important;visib
     list.sort((a,b)=>sort==='priceAsc'?price(a)-price(b):sort==='priceDesc'?price(b)-price(a):Number(a.number)-Number(b.number));
     return '<section class="almHomeSection"><div class="almHomeSectionHead"><h1>نتائج البحث</h1><p>'+list.length+' بند</p></div><div class="almHomeItemGrid">'+(list.length?list.map(cardHome).join(''):'<p class="almHomeEmpty">لم يتم العثور على نتائج. جرّب اسمًا أو رقمًا آخر.</p>')+'</div></section>';
   }
+  function infoHub(){return "\n<section class=\"almInfoHub\" aria-labelledby=\"almInfoTitle\">\n <div class=\"almInfoHead\"><div><h2 id=\"almInfoTitle\">معلومات مهمة قبل الحجز</h2><p>تعرف على خدمات الملكة وشروط الحجز والتوصيل والسلامة.</p></div><span class=\"almInfoCrown\" aria-hidden=\"true\">👑</span></div>\n <div class=\"almInfoGrid\">\n <details class=\"almInfoCard\"><summary><span aria-hidden=\"true\" class=\"almInfoIcon\">👑</span><span>من نحن</span></summary><div class=\"almInfoBody\"><p>الملكة للتجارة للألعاب الترفيهية في قطر، متخصصة في النطاطيات والزحلاقيات، وتجهيز الحفلات والمناسبات، وعربات السناك، والطاولات والكراسي، وفوتوبوث المرايا للتصوير الفوري.</p><p>نهتم بالنظافة وجودة التجهيز والتنسيق لتناسب خدماتنا مناسباتكم.</p></div></details>\n <details class=\"almInfoCard\"><summary><span aria-hidden=\"true\" class=\"almInfoIcon\">📅</span><span>طريقة الحجز</span></summary><div class=\"almInfoBody\"><ol><li>اختر الخدمة أو الباقة وأضفها إلى سلة الحجز.</li><li>حدد التاريخ والوقت والموقع والخيارات المطلوبة.</li><li>راجع الإجمالي وطريقة السداد، ثم أرسل الطلب عبر واتساب.</li><li>تراجع الإدارة التوفر والتفاصيل وتؤكد الحجز. يفضل تقديم الطلب قبل المناسبة بثلاثة أيام على الأقل.</li></ol></div></details>\n <details class=\"almInfoCard\"><summary><span aria-hidden=\"true\" class=\"almInfoIcon\">📋</span><span>شروط واتفاقية الحجز</span></summary><div class=\"almInfoBody\"><ul><li>إرسال الطلب لا يعني تأكيد الحجز؛ يعتمد الموعد بعد مراجعة التوفر والتاريخ والوقت والموقع والخدمة المطلوبة مع الإدارة.</li><li>يتم تجهيز الطلب حسب تفاصيل السلة والصور والألوان والخيارات التي يتم تأكيدها.</li><li>يرجى إرسال الموقع الصحيح وتجهيز المكان قبل وصول فريق التركيب وتوفير كهرباء آمنة عند الحاجة.</li><li>يتم التنسيق مع الإدارة قبل أي تغيير في الطلب أو الموعد.</li></ul></div></details>\n <details class=\"almInfoCard\"><summary><span aria-hidden=\"true\" class=\"almInfoIcon\">💳</span><span>العربون وطرق السداد والإلغاء</span></summary><div class=\"almInfoBody\"><ul><li>النطاطيات والزحلاقيات وحدها لا تحتاج إلى عربون، مع ضرورة تأكيد التوفر.</li><li>التجهيزات والسناك والفوتوبوث وغيرها من الطلبات المشمولة بالعربون: 50% من الإجمالي، والمتبقي حسب الحجز المؤكد.</li><li>خيارات الدفع: كاش أو تحويل بنكي، أو طلب رابط دفع بالبطاقة. بيانات التحويل تظهر عند اختيار التحويل في السلة.</li><li>الدفع بالبطاقة داخل الموقع قيد التفعيل ولا يتم خصم أي مبلغ إلكترونياً من الموقع حالياً.</li><li>عند إلغاء طلب مثبت بعربون، تطبق سياسة الملكة الحالية الخاصة بخصم مبلغ لا يقل عن 500 ر.ق من العربون. يرجى مراجعة الإدارة بشأن تفاصيل الإلغاء والاسترداد، خصوصاً عندما يكون العربون أقل من ذلك.</li></ul></div></details>\n <details class=\"almInfoCard\"><summary><span aria-hidden=\"true\" class=\"almInfoIcon\">🚚</span><span>التوصيل والتركيب</span></summary><div class=\"almInfoBody\"><ul><li>الحد الأدنى للطلب 300 ر.ق قبل رسوم التوصيل.</li><li>داخل الدوحة: التوصيل مجاني للطلبات من 400 ر.ق فأكثر، و100 ر.ق للطلبات من 300 إلى أقل من 400 ر.ق.</li><li>خارج الدوحة: 150 ر.ق مع ضرورة التنسيق مع الإدارة.</li><li>يتم تأكيد وقت التركيب والفك حسب الخدمة والموقع والموعد.</li></ul></div></details>\n <details class=\"almInfoCard\"><summary><span aria-hidden=\"true\" class=\"almInfoIcon\">🛡️</span><span>الأمن والسلامة</span></summary><div class=\"almInfoBody\"><ul><li>وجود شخص بالغ للإشراف على الأطفال أثناء استخدام الألعاب.</li><li>يمنع إدخال الطعام والمشروبات والأدوات الحادة إلى النطاطيات.</li><li>توفير مساحة آمنة وخالية من العوائق قبل التركيب.</li><li>في حال الرياح أو الأمطار، يتم التنسيق لتأجيل أو إيقاف التشغيل حفاظاً على سلامة الجميع.</li></ul></div></details>\n <details class=\"almInfoCard\"><summary><span aria-hidden=\"true\" class=\"almInfoIcon\">🔒</span><span>بيانات الحجز والخصوصية</span></summary><div class=\"almInfoBody\"><p>تستخدم بيانات الاسم ورقم الهاتف والتاريخ والموقع والاختيارات لإعداد طلب الحجز والتواصل بشأنه. تحفظ السلة وبعض تفاصيل الطلب محلياً في المتصفح؛ وعند اختيار إرسال الطلب، تنتقل التفاصيل إلى واتساب لإرسالها إلى الملكة.</p><p>لا تدخل بيانات بطاقتك أو كلمات المرور في السلة أو رسائل واتساب. للاستفسار عن بيانات حجزك تواصل معنا.</p></div></details>\n </div>\n <div class=\"almInfoContact\"><div><h3>تواصل مع الملكة</h3><p>قطر – للحجوزات والاستفسارات</p><b dir=\"ltr\">+974 33317720</b></div><div class=\"almInfoActions\"><a class=\"almInfoWa\" href=\"https://wa.me/97433317720?text=السلام%20عليكم،%20أود%20الاستفسار%20عن%20خدمات%20الملكة\">واتساب</a><a class=\"almInfoCall\" href=\"tel:+97433317720\">اتصال</a></div></div>\n <div class=\"almInfoEnd\">الملكة للتجارة للألعاب الترفيهية · قطر</div>\n</section>";}
   function mainHtml(){
-    const c=counts(),featured=[700,81,401,201,320,303].map(n=>products.find(p=>Number(p.number)===n)).filter(Boolean);
-    return '<section class="almHomeHero" aria-labelledby="almHomeHeroTitle"><div class="almHomeHeroText"><span class="almHomeEyebrow">الملكة للحفلات</span><h1 id="almHomeHeroTitle">لحظات جميلة<br>تستحق الذكرى</h1><p>نطاطيات، تجهيز حفلات، عربات سناك وتصوير فوري داخل قطر.</p><div class="almHomeHeroActions"><button type="button" class="almHomePrimary" onclick="showSection(\'photobooth\')">باقات الفوتوبوث</button><a class="almHomeSecondary" href="https://wa.me/97433317720?text='+encodeURIComponent('السلام عليكم، أود الاستفسار عن خدمات الملكة للحفلات.')+'">استفسار واتساب</a></div></div><div class="almHomeHeroVisual"><img src="/700.jpg" width="941" height="1672" fetchpriority="high" decoding="async" alt="فوتوبوث المرايا من الملكة"><span class="almHomeHeroCaption">فوتوبوث المرايا<br><b>من 1,200 ر.ق</b></span></div></section><section class="almHomeSection"><div class="almHomeSectionHead"><h2>الأقسام الرئيسية</h2><p>'+products.length+' بند في الكتالوج</p></div><div class="almHomeCategoryGrid">'+order.map(sec=>category(sec,c)).join('')+'</div></section><section class="almHomeSection"><div class="almHomeSectionHead"><h2>من معدات الملكة</h2><p>خيارات لمناسبتك</p></div><div class="almHomeItemGrid">'+featured.map(cardHome).join('')+'</div></section>';
+    const c=counts();
+    return '<section class="almHomeHero" aria-labelledby="almHomeHeroTitle"><div class="almHomeHeroText"><span class="almHomeEyebrow">الملكة للحفلات</span><h1 id="almHomeHeroTitle">لحظات جميلة<br>تستحق الذكرى</h1><p>نطاطيات، تجهيز حفلات، عربات سناك وتصوير فوري داخل قطر.</p><div class="almHomeHeroActions"><button type="button" class="almHomePrimary" onclick="showSection(\'photobooth\')">باقات الفوتوبوث</button><a class="almHomeSecondary" href="https://wa.me/97433317720?text='+encodeURIComponent('السلام عليكم، أود الاستفسار عن خدمات الملكة للحفلات.')+'">استفسار واتساب</a></div></div><div class="almHomeHeroVisual"><img src="/700.jpg" width="941" height="1672" fetchpriority="high" decoding="async" alt="فوتوبوث المرايا من الملكة"><span class="almHomeHeroCaption">فوتوبوث المرايا<br><b>من 1,200 ر.ق</b></span></div></section><section class="almHomeSection"><div class="almHomeSectionHead"><h2>الأقسام الرئيسية</h2><p>'+products.length+' بند في الكتالوج</p></div><div class="almHomeCategoryGrid">'+order.map(sec=>category(sec,c)).join('')+'</div></section>'+renderGallery()+infoHub();
   }
   function stableHome(){
     if(sectionKey()!=='home')return;
@@ -16962,6 +16990,7 @@ html.almV386Booting #app,html.almV386Booting body #app{opacity:1!important;visib
     // Do not recreate the images, icon DOM, or scroll position on repeated legacy calls.
     if(a.dataset.almHomeKey===key&&a.querySelector(':scope > .almStableHome'))return;
     a.innerHTML='<div class="almStableHome">'+(query?searchHtml(query,sort):mainHtml())+'</div>';a.dataset.almHomeKey=key;
+    if(!query)initGallery(a);
     if(typeof updateCartUI==='function')updateCartUI();
   }
   window.renderHome=renderHome=stableHome;
@@ -17709,6 +17738,65 @@ html.almPhotoNow .header .searchRow{display:none!important}
   document.addEventListener('change',e=>{if(ids.includes(e.target?.id))setTimeout(sync,0);});
 })();
 </script>
+
+
+<style id="alm-home-gallery-polish">
+.almHomeNow .almGallery{margin-top:28px!important;padding:16px!important;border:1px solid #eedcc9;border-radius:22px;background:linear-gradient(130deg,#fffaf0,#fffdfc 55%,#fff1f7)}
+.almHomeNow .almGalleryHead{align-items:center!important;gap:10px!important}
+.almHomeNow .almGalleryHead h2{margin-bottom:5px!important}
+.almHomeNow .almGalleryHead p{font-size:12px!important;font-weight:700}
+.almHomeNow .almGalleryNext{display:inline-flex!important;align-items:center;justify-content:center;gap:6px;padding:10px 14px!important;background:#fff!important;border:1px solid #e6c691!important;border-radius:12px!important;color:#8f2453!important;font-weight:900;font-size:13px;white-space:nowrap;box-shadow:0 3px 9px #93384b0b;min-height:44px;flex-shrink:0}
+.almHomeNow .almGalleryNext span{font-size:21px;line-height:1;color:#ae8250;transition:transform .35s ease}
+.almHomeNow .almGalleryNext:active span{transform:rotate(-100deg)}
+.almHomeNow .almGalleryGrid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+.almHomeNow .almGalleryPosition{text-align:center;color:#776470;font-size:12px;font-weight:700;margin:12px 0 0}
+.almHomeNow .almHomeCategory,.almHomeNow .almHomeItem{transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease!important}
+.almHomeNow .almHomeCatVisual img,.almHomeNow .almGalleryGrid .almHomeItemImage img{transition:transform .3s ease!important}
+.almHomeNow .almHomeCategory:focus-visible,.almHomeNow .almHomeItem:focus-visible,.almHomeNow .almGalleryNext:focus-visible{outline:3px solid #b72962!important;outline-offset:3px!important}
+.almHomeNow .almHomeCategory:active,.almHomeNow .almGalleryGrid .almHomeItem:active{transform:scale(.98)}
+.almHomeNow .almHomeCategory .almHomeExplore{transition:transform .2s ease}
+@media(hover:hover){.almHomeNow .almHomeCategory:hover,.almHomeNow .almGalleryGrid .almHomeItem:hover{transform:translateY(-4px);box-shadow:0 12px 24px #77284824!important;border-color:#d7b470!important}.almHomeNow .almHomeCategory:hover img,.almHomeNow .almGalleryGrid .almHomeItem:hover img{transform:scale(1.045)}.almHomeNow .almHomeCategory:hover .almHomeExplore{transform:translateX(-4px)}}
+@keyframes almHomeArrive{from{transform:translateY(9px);opacity:.72}to{transform:translateY(0);opacity:1}}
+.almHomeNow .almGalleryArrive{animation:almHomeArrive .42s ease both!important;animation-delay:var(--almDelay,0ms)!important}
+.almHomeNow .almHomeCategoryGrid>.almHomeCategory:last-child{grid-column:span 2;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch}
+.almHomeNow .almHomeCategoryGrid>.almHomeCategory:last-child .almHomeCatVisual{height:100%;min-height:100px;aspect-ratio:auto}
+.almHomeNow .almHomeCategoryGrid>.almHomeCategory:last-child .almHomeCatVisual img{max-height:160px}
+.almHomeNow .almHomeCategoryGrid>.almHomeCategory:last-child .almHomeCatText{justify-content:center;gap:14px}
+@media(min-width:881px) and (max-width:1300px){.almHomeNow .almHomeCategoryGrid>.almHomeCategory:last-child{grid-column:1/-1}}
+@media(max-width:880px){.almHomeNow .almGallery{padding:10px!important;margin-top:18px!important;border-radius:18px}.almHomeNow .almGalleryGrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.almHomeNow .almGalleryHead h2{font-size:21px!important}.almHomeNow .almGalleryNext{font-size:11px!important;padding:9px!important}.almHomeNow .almHomeCategoryGrid>.almHomeCategory:last-child .almHomeCatVisual img{max-height:115px}}
+@media(prefers-reduced-motion:reduce){.almHomeNow .almGalleryArrive{animation:none!important}.almHomeNow .almStableHome *{transition:none!important}}
+</style>
+
+
+<style id="alm-home-info-hub-style">
+.almHomeNow .almInfoHub{margin:26px 0 16px!important;padding:24px!important;background:linear-gradient(140deg,#fffdf8,#fff6f9);border:1px solid #ebdbc8;border-radius:24px;box-shadow:0 8px 24px #79344b0a;text-align:right;color:#54213b;direction:rtl}
+.almHomeNow .almInfoHead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.almHomeNow .almInfoHead h2{font-size:clamp(22px,3vw,30px)!important;margin:0 0 5px!important;font-weight:900!important;color:#54213b}
+.almHomeNow .almInfoHead p,.almHomeNow .almInfoContact p{font-size:13px;line-height:1.6;margin:0;color:#75616c;font-weight:700}
+.almHomeNow .almInfoCrown{display:grid;place-items:center;flex:0 0 48px;height:48px;border:1px solid #e9cf9b;background:#fff8df;border-radius:15px;font-size:26px}
+.almHomeNow .almInfoGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
+.almHomeNow .almInfoCard{min-width:0;background:#fff;border:1px solid #eedfe6;border-radius:15px;overflow:hidden}
+.almHomeNow .almInfoCard summary{display:flex;align-items:center;gap:10px;cursor:pointer;padding:13px;font-weight:900;font-size:15px;min-height:58px;list-style:none;color:#5c2941}
+.almHomeNow .almInfoCard summary::-webkit-details-marker{display:none}
+.almHomeNow .almInfoCard summary:after{content:"+";font-size:23px;font-weight:700;color:#a52859;margin-inline-start:auto;line-height:1}
+.almHomeNow .almInfoCard[open] summary:after{content:"−"}
+.almHomeNow .almInfoCard[open] summary{background:#fff9ef;border-bottom:1px solid #efe2d2}
+.almHomeNow .almInfoCard summary:focus-visible,.almHomeNow .almInfoActions a:focus-visible{outline:3px solid #ae3563;outline-offset:-3px}
+.almHomeNow .almInfoIcon{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#fff5e4;border:1px solid #f1dfbd;flex:0 0 34px;font-size:19px}
+.almHomeNow .almInfoBody{padding:13px 15px;color:#54434d;font-size:14px;line-height:1.95;font-weight:600;overflow-wrap:anywhere}
+.almHomeNow .almInfoBody p{margin:0 0 8px}.almHomeNow .almInfoBody p:last-child{margin:0}
+.almHomeNow .almInfoBody ul,.almHomeNow .almInfoBody ol{margin:0;padding-inline-start:21px}.almHomeNow .almInfoBody li+li{margin-top:5px}
+.almHomeNow .almInfoContact{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:16px;padding:18px;border-radius:17px;background:linear-gradient(110deg,#482036,#80284d);color:white}
+.almHomeNow .almInfoContact h3{font-size:21px;margin:0 0 5px;color:#fff}.almHomeNow .almInfoContact p{color:#f4dbe7}
+.almHomeNow .almInfoContact b{display:inline-block;margin-top:5px;font-size:18px;color:#fff}
+.almHomeNow .almInfoActions{display:flex;gap:8px;flex-wrap:wrap}
+.almHomeNow .almInfoActions a{display:inline-flex;justify-content:center;align-items:center;gap:5px;padding:10px 22px;min-height:44px;border-radius:12px;font-weight:900;font-size:14px;transition:transform .2s}
+.almHomeNow .almInfoWa{background:#157a45;color:white!important}.almHomeNow .almInfoCall{background:#fff4db;color:#54213b!important}
+.almHomeNow .almInfoActions a:active{transform:scale(.97)}
+.almHomeNow .almInfoEnd{text-align:center;font-size:11px;color:#806778;font-weight:700;margin-top:15px}
+@media(max-width:640px){.almHomeNow .almInfoHub{padding:12px!important;margin-top:20px!important;border-radius:18px}.almHomeNow .almInfoGrid{grid-template-columns:1fr}.almHomeNow .almInfoCard summary{padding:10px;font-size:14px}.almHomeNow .almInfoContact{align-items:stretch;flex-direction:column;padding:15px;gap:12px}.almHomeNow .almInfoActions{display:grid;grid-template-columns:1fr 1fr}.almHomeNow .almInfoEnd{padding-bottom:7px}}
+@media(prefers-reduced-motion:reduce){.almHomeNow .almInfoActions a{transition:none}}
+</style>
 
 </body>
 </html>
