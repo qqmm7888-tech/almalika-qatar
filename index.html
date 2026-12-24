@@ -6496,11 +6496,11 @@ function setHash(){
   const h = `#${current}/${encodeURIComponent(internal||allLabel(current))}`;
   const url = '/home' + h;
   if(window.__almalikaLoadingHash){
-    history.replaceState({almalika:true},'',url);
+    history.replaceState({...history.state,almalika:true},'',url);
     return;
   }
   if(location.pathname + location.hash !== url){
-    history.pushState({almalika:true},'',url);
+    history.pushState({almalika:true,almCanBack:!!history.state?.almalika},'',url);
   }
 }
 function normalizeSectionToken(x){
@@ -17946,6 +17946,87 @@ window.almWaReviewOrder=function(o,message,customerText){
  const pics=o.items.map(it=>({src:it.imageSource||it.imageUrl,label:'#'+it.number+' — '+(it.selectedDecorLabel||it.name),title:'#'+it.number+' — '+it.name,lines:linesClean(['رقم الطلب: '+o.orderId,it.selectionLabel?'الباقة: '+it.selectionLabel:'','الكمية: '+it.qty,'إجمالي البند: '+it.lineTotal+' ر.ق',...it.summary,it.note?'ملاحظة: '+it.note:'','إجمالي الطلب: '+o.total+' ر.ق','العربون: '+o.deposit+' ر.ق','المتبقي: '+o.balance+' ر.ق'])}));
  const v=String(o.customer.phone||'').replace(/\D/g,'');review({text:message,pics,customerPhone:v?(v.length===8?'974'+v:v):'',customerText});
 };
+})();
+</script>
+
+<style id="alm-safe-navigation-css">
+#almReturnControls{position:fixed!important;inset-inline-end:max(12px,env(safe-area-inset-right))!important;bottom:calc(85px + env(safe-area-inset-bottom,0px))!important;z-index:87!important;display:none!important;gap:7px;align-items:center;direction:rtl}
+#almReturnControls.show{display:flex!important}
+#almReturnControls button{min-height:44px!important;padding:10px 14px!important;border-radius:999px!important;font:900 14px/1.2 Tahoma,Arial,sans-serif!important;background:#fffdf8!important;color:#722144!important;border:1px solid #d7b77e!important;box-shadow:0 5px 20px #42233225!important;white-space:nowrap!important}
+#almReturnControls .almReturnHome{background:#692344!important;color:white!important}
+#almOverlayReturn{display:none!important;position:fixed!important;z-index:2147483646!important;top:max(8px,env(safe-area-inset-top))!important;left:50%!important;transform:translateX(-50%)!important;max-width:calc(100% - 24px)!important;align-items:center;gap:8px;direction:rtl}
+#almOverlayReturn.show{display:flex!important}
+#almOverlayReturn button{border:1px solid #f4c9d9!important;border-radius:999px!important;min-height:44px!important;padding:11px 21px!important;display:flex!important;align-items:center;justify-content:center;gap:8px!important;background:#a91f55!important;color:#fff!important;font:900 15px/1.25 Tahoma,Arial,sans-serif!important;box-shadow:0 5px 16px #21101c55!important;white-space:nowrap!important}
+#almOverlayReturn button span{font-size:23px;line-height:1}
+#almReturnControls button:focus-visible,#almOverlayReturn button:focus-visible{outline:3px solid #d5ad61!important;outline-offset:3px!important}
+#modal.show.almReturnSpace,#almWaReview.show.almReturnSpace,#almalikaImageZoom.show.almReturnSpace{padding-top:calc(65px + env(safe-area-inset-top,0px))!important;padding-bottom:max(12px,env(safe-area-inset-bottom))!important;box-sizing:border-box!important}
+#modal.show.almReturnSpace>.modalBox,#modal.show.almReturnSpace>.offerImageViewer,#almWaReview.show.almReturnSpace>.almWRBox{max-height:calc(100vh - 85px)!important;max-height:calc(100dvh - 85px - env(safe-area-inset-top,0px))!important;overflow:auto!important;overscroll-behavior:contain}
+#almalikaImageZoom.show.almReturnSpace>img{max-height:calc(100dvh - 95px - env(safe-area-inset-top,0px))!important}
+@media(max-width:520px){#almReturnControls{bottom:calc(78px + env(safe-area-inset-bottom,0px))!important}#almReturnControls button{font-size:12px!important;min-height:42px!important;padding:10px 12px!important}}
+</style>
+<script id="alm-safe-navigation-js">
+(function(){
+'use strict';
+const id=x=>document.getElementById(x);
+const overlayIds=['almWaReview','almalikaImageZoom','almV406WaChoice','v349WaChoice','v342WaChoice','v340WaChoice','v339WhatsappModal','v338OrderContactModal','v338AdminOrderViewer','v336InfoModal','modal'];
+const bar=document.createElement('div');bar.id='almReturnControls';bar.setAttribute('aria-label','التنقل بين الصفحات');
+bar.innerHTML='<button type="button" class="almReturnBack" aria-label="الرجوع للصفحة السابقة">→ رجوع</button><button type="button" class="almReturnHome" aria-label="العودة للرئيسية">⌂ الرئيسية</button>';
+const closeBar=document.createElement('div');closeBar.id='almOverlayReturn';closeBar.innerHTML='<button type="button" aria-label="إغلاق والعودة"><span aria-hidden="true">×</span> إغلاق والعودة</button>';
+document.body.append(bar,closeBar);
+let active=null,queued=false;
+const watched=new WeakSet();
+const visible=e=>!!e&&e.classList.contains('show')&&getComputedStyle(e).display!=='none'&&getComputedStyle(e).visibility!=='hidden';
+function resolveOverlay(){
+ const items=overlayIds.map((key,i)=>({el:id(key),i})).filter(x=>visible(x.el));
+ items.sort((a,b)=>(Number(getComputedStyle(b.el).zIndex)||0)-(Number(getComputedStyle(a.el).zIndex)||0)||a.i-b.i);
+ return items[0]?.el||null;
+}
+function isHome(){try{return current==='home'}catch(e){return location.hash.startsWith('#home')||!location.hash}}
+function refresh(){
+ queued=false;
+ const next=resolveOverlay();
+ if(active&&active!==next)active.classList.remove('almReturnSpace');
+ active=next;
+ if(active&&!active.classList.contains('almReturnSpace'))active.classList.add('almReturnSpace');
+ closeBar.classList.toggle('show',!!active);
+ const search=String(id('q')?.value||'').trim();
+ bar.classList.toggle('show',!active&&(!isHome()||!!search));
+}
+function schedule(){if(!queued){queued=true;requestAnimationFrame(refresh)}}
+function closeTop(){
+ const top=resolveOverlay();if(!top)return false;
+ if(top.id==='almWaReview'){top.querySelector('.almWRClose')?.click()}
+ else if(top.id==='almalikaImageZoom'){top.classList.remove('show')}
+ else if(top.id==='modal'){if(typeof closeModal==='function')closeModal();else top.classList.remove('show')}
+ else top.classList.remove('show');
+ top.classList.remove('almReturnSpace');schedule();return true;
+}
+function home(){
+ if(closeTop())return;
+ const q=id('q');if(q)q.value='';
+ if(typeof showHome==='function')showHome();else showSection('home');
+ window.scrollTo(0,0);schedule();
+}
+function back(){
+ if(closeTop())return;
+ const q=id('q');
+ if(isHome()&&q?.value){q.value='';if(typeof renderHome==='function')renderHome();window.scrollTo(0,0);schedule();return}
+ if(history.state?.almCanBack){history.back();return}
+ home();
+}
+bar.querySelector('.almReturnBack').addEventListener('click',back);
+bar.querySelector('.almReturnHome').addEventListener('click',home);
+closeBar.querySelector('button').addEventListener('click',closeTop);
+const observer=new MutationObserver(schedule);
+function attach(){for(const key of overlayIds){const e=id(key);if(e&&!watched.has(e)){watched.add(e);observer.observe(e,{attributes:true,attributeFilter:['class','style','hidden']})}}schedule()}
+new MutationObserver(attach).observe(document.body,{childList:true});
+const app=id('app');if(app)new MutationObserver(schedule).observe(app,{childList:true});
+attach();
+window.addEventListener('hashchange',schedule);
+window.addEventListener('popstate',schedule);
+document.addEventListener('input',e=>{if(e.target?.id==='q')schedule()});
+window.addEventListener('keydown',e=>{if(e.key==='Escape'&&closeTop()){e.preventDefault();e.stopImmediatePropagation()}},true);
+window.almSafeBack=back;
 })();
 </script>
 
