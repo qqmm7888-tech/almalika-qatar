@@ -5477,6 +5477,58 @@ html:not(.almSiteBoot) #almBootScreen.almBootLeaving{display:grid!important;poin
 @keyframes almRoyalMarkExit{from{transform:scale(1);opacity:1}to{transform:scale(1.2);opacity:0}}
 @media(prefers-reduced-motion:reduce){#almBootScreen::before,#almBootScreen .almRoyalBoot,#almBootScreen .almRoyalSplashMark,#almBootScreen .almRoyalCrownLayer,#almBootScreen .almRoyalNameLayer,#almBootScreen .almRoyalSplashGlow,#almBootScreen .almRoyalSplashGlow::after,#almBootScreen .almRoyalBoot small,#almBootScreen .almRoyalLoading{animation:none!important;opacity:1!important;transform:none!important}#almBootScreen .almRoyalSplashGlow::after{display:none!important}}
 </style>
+<style id="alm-royal-frameless-first-paint">
+/* Expanded original-art crop: crown and full bilingual text, excludes phone/social block. */
+.header .headTop .almRoyalLogo .almBrandArtwork,
+#almBootScreen .almRoyalSplashMark{
+ aspect-ratio:1152/930!important;
+ border:0!important;
+ border-radius:50%!important;
+ box-shadow:none!important;
+ background-color:transparent!important;
+ -webkit-mask-image:radial-gradient(ellipse 55% 55% at center,#000 0%,#000 84%,transparent 100%)!important;
+ mask-image:radial-gradient(ellipse 55% 55% at center,#000 0%,#000 84%,transparent 100%)!important;
+}
+.header .headTop .almRoyalLogo .almBrandArtwork,
+#almBootScreen .almRoyalCrownLayer,
+#almBootScreen .almRoyalNameLayer{
+ background-size:100% auto!important;
+ background-position:center top!important;
+ background-repeat:no-repeat!important;
+}
+#almBootScreen .almRoyalSplashGlow{
+ border:0!important;
+ box-shadow:none!important;
+ border-radius:50%!important;
+}
+#almBootScreen .almRoyalBoot{
+ width:min(85vw,330px)!important;
+}
+.header .headTop .almRoyalLogo{
+ border:0!important;
+ background:transparent!important;
+ box-shadow:none!important;
+}
+#almBootScreen .almRoyalSplashMark::before{
+ content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(ellipse at center,#e8b45b0d,transparent 68%);pointer-events:none;z-index:2
+}
+
+/* One continuous artwork from the first rendered frame, no split or shape change. */
+#almBootScreen .almRoyalCrownLayer{
+ clip-path:none!important;
+ transform:none!important;
+ opacity:1!important;
+ animation:none!important;
+ background-color:transparent!important;
+}
+#almBootScreen .almRoyalNameLayer{display:none!important}
+#almBootScreen .almRoyalSplashMark{
+ animation:almRoyalMarkIn .78s cubic-bezier(.17,.78,.23,1) both;
+}
+@media(prefers-reduced-motion:reduce){
+ #almBootScreen .almRoyalSplashMark{animation:none!important;opacity:1!important;transform:none!important}
+}
+</style>
 </head>
 <body>
 <div id="almBootScreen" role="status" aria-label="جاري فتح كتالوج الملكة"><div class="almRoyalBoot"><div class="almRoyalSplashMark" role="img" aria-label="شعار الملكة الذهبي"><span class="almRoyalCrownLayer" aria-hidden="true"></span><span class="almRoyalNameLayer" aria-hidden="true"></span><span class="almRoyalSplashGlow" aria-hidden="true"></span></div><small>جاري فتح الكتالوج...</small><span class="almRoyalLoading" aria-hidden="true"></span></div></div>
@@ -18181,6 +18233,22 @@ html:not(.almSiteBoot) #almBootScreen.almBootLeaving{display:grid!important;poin
 }
 #almBootScreen .almRoyalSplashMark::before{
  content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(ellipse at center,#e8b45b0d,transparent 68%);pointer-events:none;z-index:2
+}
+
+/* One continuous artwork from the first rendered frame, no split or shape change. */
+#almBootScreen .almRoyalCrownLayer{
+ clip-path:none!important;
+ transform:none!important;
+ opacity:1!important;
+ animation:none!important;
+ background-color:transparent!important;
+}
+#almBootScreen .almRoyalNameLayer{display:none!important}
+#almBootScreen .almRoyalSplashMark{
+ animation:almRoyalMarkIn .78s cubic-bezier(.17,.78,.23,1) both;
+}
+@media(prefers-reduced-motion:reduce){
+ #almBootScreen .almRoyalSplashMark{animation:none!important;opacity:1!important;transform:none!important}
 }
 </style>
 </body>
